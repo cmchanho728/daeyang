@@ -9,7 +9,7 @@ const quick = ["101", "301", "121"].map((no) => parts.find((p) => p.no === no)!)
 const lineCards = [
   { line: "1" as const, desc: "진공펌프 3L–10L, 사방·이방·체크밸브, 메인·뒷맨홀, 오일통·여과기, 탈취기", img: `${r}parts/101-b.jpg` },
   { line: "3" as const, desc: '기어펌프 1½"–4", 사방·보텀·메인밸브, 안전밸브, 맨홀 앗세이', img: `${r}parts/301-a.jpg` },
-  { line: "5" as const, desc: "플랜지 패킹(비석면·고무), 밸브시트, 맨홀 패킹. 제품마다 맞는 패킹 번호를 함께 보여 줄 예정입니다.", img: "" },
+  { line: "5" as const, desc: "원형·사각 플랜지 패킹, 밸브시트, 맨홀 패킹. 제품 창에서 맞는 패킹을 함께 보여 줍니다.", img: `${r}parts/501.jpg` },
 ];
 const count = (line: string) => parts.filter((p) => p.line === line).length;
 const teaser = vacuumDiagram.filter((d) => d.n === 6 || d.n === 11).map((d) => ({ ...d, count: partsAt("1", d.n).length }));
@@ -57,7 +57,7 @@ const teaser = vacuumDiagram.filter((d) => d.n === 6 || d.n === 11).map((d) => (
       {lineCards.map((c) => (
         <a class="line-card" href={`${r}products/?line=${c.line}`} style={`--c:${lines[c.line].color}`}>
           <span class="mono code">{lines[c.line].code}</span>
-          <strong>{lines[c.line].name}{c.line !== "5" && " 부품"}</strong>
+          <strong>{lines[c.line].name}{c.line !== "5" ? " 부품" : ""}</strong>
           <span class="d">{c.desc}</span>
           {c.img ? <img src={c.img} alt="" /> : <span class="ph-empty">패킹 사진 준비 중</span>}
           <span class="more">{count(c.line) > 0 ? `${count(c.line)}개 품목 보기 →` : "준비 중"}</span>
@@ -105,7 +105,7 @@ const teaser = vacuumDiagram.filter((d) => d.n === 6 || d.n === 11).map((d) => (
         <h2 style="margin:0 0 8px;font-size:24px">카탈로그와 홈페이지는 같은 번호를 씁니다</h2>
         <p style="margin:0;color:var(--text);line-height:1.7">새 카탈로그에는 제품마다 QR을 넣어, 찍으면 이 사이트의 해당 제품 창이 바로 열리게 할 예정입니다. 제품 창에서는 카탈로그 몇 쪽에 있는지 알려 드립니다.</p>
       </div>
-      <a class="btn btn-primary" href={`${base}catalog/`}>카탈로그 보기</a>
+      <a class="btn btn-primary" href={`${base}catalog.pdf`} download="대양특장_카탈로그.pdf">카탈로그 PDF 받기</a>
     </div>
   </section>
 </RenewalLayout>
