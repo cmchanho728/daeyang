@@ -3,6 +3,6 @@ import sitemap from "@astrojs/sitemap";
 
 export default defineConfig({
   site: "https://www.dyic.kr",
-  // /renewal/ 은 리뉴얼 디자인 시안이라 사이트맵에서 뺀다 (페이지에도 noindex 지정)
-  integrations: [sitemap({ filter: (page) => !page.includes("/renewal/") })],
+  // /renewal/(디자인 시안)과 /p/(제품 짧은 주소, 이동용)는 사이트맵에서 뺀다
+  integrations: [sitemap({ filter: (page) => !page.includes("/renewal/") && !page.includes("/p/") })],
 });

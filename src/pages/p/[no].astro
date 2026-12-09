@@ -1,0 +1,35 @@
+---
+// 짧은 주소: dyic.kr/p/101 → 해당 제품 팝업이 열린 제품 목록으로 이동.
+// 카탈로그 QR, 견적서, 카카오톡 공유에 쓰는 고정 주소다.
+// 정식 반영 때 PRODUCTS_PATH만 실제 제품 목록 경로로 바꾸면 QR은 그대로 쓸 수 있다.
+import { parts } from "../../data/renewal/parts";
+import { baseUrl as base } from "../../utils/url";
+
+const PRODUCTS_PATH = `${base}renewal/products/`;
+
+export function getStaticPaths() {
+  const nos = new Set<string>();
+  for (const p of parts) {
+    nos.add(p.no);
+    for (const o of p.options || []) nos.add(o.no);
+  }
+  return [...nos].map((no) => ({ params: { no } }));
+}
+
+const { no } = Astro.params;
+const target = `${PRODUCTS_PATH}?p=${no}`;
+---
+
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="robots" content="noindex" />
+    <meta http-equiv="refresh" content={`0; url=${target}`} />
+    <link rel="canonical" href={target} />
+    <title>부품 {no}</title>
+  </head>
+  <body>
+    <p><a href={target}>부품 {no} 보기</a></p>
+  </body>
+</html>
