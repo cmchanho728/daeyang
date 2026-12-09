@@ -9,9 +9,16 @@ import { parts, lines } from "../data/renewal/parts";
 
 interface Props {
   title: string;
+  description?: string;
   current?: "home" | "products" | "diagram";
 }
-const { title, current } = Astro.props;
+const {
+  title,
+  description = `${site.shortName}(구 ${site.formerName})은 2000년부터 분뇨차·유조차용 펌프·밸브를 생산·공급해온 전문 기업입니다. 카탈로그 부품번호로 제품을 찾아보세요.`,
+  current,
+} = Astro.props;
+// 기존 사이트와 같은 방식으로 "(구 대양상사)"를 탭 제목에 남긴다 (검색어 보존)
+const fullTitle = `${title} | ${site.shortName}(구 ${site.formerName})`;
 const r = `${base}renewal/`;
 const nav = [
   { id: "products", label: "제품", href: `${r}products/` },
@@ -35,8 +42,12 @@ const clientData = {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{title} | {site.shortName} 리뉴얼 시안</title>
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <!-- 시안 단계라 검색 노출 제외. 정식 반영 때 "index, follow"로 바꾼다 -->
     <meta name="robots" content="noindex, nofollow" />
+    {site.naverSiteVerification && <meta name="naver-site-verification" content={site.naverSiteVerification} />}
+    {site.googleSiteVerification && <meta name="google-site-verification" content={site.googleSiteVerification} />}
     <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -60,7 +71,7 @@ const clientData = {
       <div class="wrap">
         <a class="rn-logo" href={r}>
           <span class="mark">DY</span>
-          <span><strong>{site.shortName}</strong><small>DAEYANG SPECIAL VEHICLE PARTS</small></span>
+          <span><strong>{site.companyName}</strong><small>(구 {site.formerName}) · DAEYANG</small></span>
         </a>
         <nav class="rn-nav" aria-label="주요 메뉴">
           {nav.map((n) => (
