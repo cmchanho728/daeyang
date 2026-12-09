@@ -1,6 +1,6 @@
 ---
 import RenewalLayout from "../../layouts/RenewalLayout.astro";
-import { parts, lines, vacuumDiagram } from "../../data/renewal/parts";
+import { parts, lines, vacuumDiagram, partsAt } from "../../data/renewal/parts";
 import { baseUrl as base } from "../../utils/url";
 
 const r = `${base}renewal/`;
@@ -12,7 +12,7 @@ const lineCards = [
   { line: "5" as const, desc: "플랜지 패킹(비석면·고무), 밸브시트, 맨홀 패킹. 제품마다 맞는 패킹 번호를 함께 보여 줄 예정입니다.", img: "" },
 ];
 const count = (line: string) => parts.filter((p) => p.line === line).length;
-const teaser = vacuumDiagram.filter((d) => d.n === 6 || d.n === 11);
+const teaser = vacuumDiagram.filter((d) => d.n === 6 || d.n === 11).map((d) => ({ ...d, count: partsAt("1", d.n).length }));
 ---
 
 <RenewalLayout title="메인" current="home">
@@ -77,7 +77,7 @@ const teaser = vacuumDiagram.filter((d) => d.n === 6 || d.n === 11);
       <a class="pic" href={`${r}diagram/`} aria-label="분뇨차 배관도 열기">
         <img src={`${r}diagram-vacuum.png`} alt="" />
         {teaser.map((d) => (
-          <span class="mono tag" style={`left:calc(${d.x}% + 34px);top:calc(${d.y}% + 20px)`}>{d.n}번 → {d.no}</span>
+          <span class="mono tag" style={`left:calc(${d.x}% + 34px);top:calc(${d.y}% + 20px)`}>{d.n}번 {d.label} · {d.count}종</span>
         ))}
       </a>
     </div>

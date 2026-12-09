@@ -191,7 +191,7 @@ export const parts: Part[] = [
   { no: "320", line: "3", cat: "밸브", name: "이방밸브", en: "Two-way Valve", desc: "탱크 안팎 물질의 통로이자 배출·차단 밸브.", images: [img("320.jpg")], specs: [["규격", '3", 2"'], ["재질", "FC"]], diagram: 3, page: 15 },
   { no: "325", line: "3", cat: "밸브", name: "보텀밸브", en: "Bottom Valve", desc: "탱크 안팎 물질을 흡입·배출·차단합니다. 비상시 여러 칸을 한 번에 차단합니다.", images: [img("325.jpg")], specs: [["규격", '2", 3"'], ["재질", "FC, SUS"]], diagram: 4, page: 16, related: ["344"], popular: true },
   { no: "330", line: "3", cat: "밸브", name: "레버식 보텀밸브", en: "Lever Type Bottom Valve", desc: "탱크 밑면에 달고 와이어로 이어 레버로 여닫습니다.", images: [img("330.jpg")], specs: [["규격", '2", 2½"'], ["재질", "FC"]], diagram: 4, page: 16 },
-  { no: "332", line: "3", cat: "밸브", name: "메인밸브", en: "Main Valve", desc: "탱크 안팎 물질을 흡입·배출·차단합니다.", images: [img("332.jpg")], specs: [["규격", '3"'], ["재질", "FC, SUS"]], diagram: 4, page: 16, related: ["344"] },
+  { no: "332", line: "3", cat: "밸브", name: "메인밸브", en: "Main Valve", desc: "탱크 안팎 물질을 흡입·배출·차단합니다.", images: [img("332.jpg")], specs: [["규격", '3"'], ["재질", "FC, SUS"]], page: 16, related: ["344"] },
   { no: "334", line: "3", cat: "기타", name: "Y-스트레이너", en: "Y-Strainer", desc: "펌프로 들어가는 이물질을 걸러 줍니다.", images: [img("334.jpg")], specs: [["규격", '3", 2½"'], ["재질", "FC"]], diagram: 5, page: 16, related: ["301"] },
   { no: "340", line: "3", cat: "밸브", name: "유조차 안전밸브", en: 'Safety Valve 2½"', desc: "배관 압력이 2–2.5 kgf/㎠를 넘지 않게 유지합니다.", images: [img("340.jpg")], specs: [["규격", '2½"'], ["재질", "FC, SUS"]], diagram: 6, page: 17 },
   { no: "342", line: "3", cat: "맨홀", name: "맨홀 앗세이", en: "Manhole Assy", desc: "한 번에 여닫는 점검 뚜껑. 탱크 압력이 0.2 kgf/㎠가 되면 안전밸브가 열려 압력을 뺍니다.", images: [img("342.jpg")], specs: [["재질", "STEEL, SUS"]], diagram: 7, page: 17 },
@@ -201,39 +201,40 @@ export const parts: Part[] = [
 export const partByNo = Object.fromEntries(parts.map((p) => [p.no, p]));
 
 /** 배관도 번호 → 부품. x, y는 도면 이미지 안의 위치(%). 부품의 diagram 값은 해당 차량(line)의 도면 번호다. */
-export interface DiagramSpot { n: number; x: number; y: number; label: string; no?: string; note?: string }
+/** 도면 번호 자리. 그 자리에 들어가는 제품은 Part.diagram 값으로 찾는다(사양별로 여러 개일 수 있음). */
+export interface DiagramSpot { n: number; x: number; y: number; label: string; note?: string }
 
 /** 분뇨차 배관도. 판매 중단 부품(7 보조세퍼레이터, 16 사방밸브 핸들)은 도면에서 지웠다. */
 export const vacuumDiagram: DiagramSpot[] = [
   { n: 1, x: 37.3, y: 5.7, label: "탱크" },
-  { n: 2, x: 31.8, y: 5.7, label: "세이프티(안전)밸브", no: "155" },
-  { n: 3, x: 26.4, y: 5.7, label: "메인맨홀", no: "125" },
-  { n: 4, x: 3.1, y: 15.9, label: "맨홀 볼통", no: "161" },
-  { n: 5, x: 3.1, y: 21.9, label: "맨홀 볼", no: "159" },
-  { n: 6, x: 3.1, y: 34.1, label: "사방밸브", no: "121" },
-  { n: 8, x: 3.1, y: 48.3, label: "탈취기", no: "157" },
-  { n: 9, x: 22.2, y: 91.4, label: "에어크리너", no: "150" },
-  { n: 10, x: 26.1, y: 91.4, label: "체크밸브", no: "140" },
-  { n: 11, x: 31.2, y: 91.4, label: "진공펌프", no: "101" },
-  { n: 12, x: 37.4, y: 91.4, label: "오일여과기", no: "147" },
-  { n: 13, x: 43.3, y: 91.4, label: "오일탱크(오일통)", no: "143" },
-  { n: 14, x: 92.7, y: 67.9, label: "진공 압력게이지", no: "165" },
-  { n: 15, x: 68.1, y: 67.9, label: "이방밸브", no: "130" },
+  { n: 2, x: 31.8, y: 5.7, label: "세이프티(안전)밸브" },
+  { n: 3, x: 26.4, y: 5.7, label: "메인맨홀" },
+  { n: 4, x: 3.1, y: 15.9, label: "맨홀 볼통" },
+  { n: 5, x: 3.1, y: 21.9, label: "맨홀 볼" },
+  { n: 6, x: 3.1, y: 34.1, label: "사방밸브" },
+  { n: 8, x: 3.1, y: 48.3, label: "탈취기" },
+  { n: 9, x: 22.2, y: 91.4, label: "에어크리너" },
+  { n: 10, x: 26.1, y: 91.4, label: "체크밸브" },
+  { n: 11, x: 31.2, y: 91.4, label: "진공펌프" },
+  { n: 12, x: 37.4, y: 91.4, label: "오일여과기" },
+  { n: 13, x: 43.3, y: 91.4, label: "오일탱크(오일통)" },
+  { n: 14, x: 92.7, y: 67.9, label: "진공 압력게이지" },
+  { n: 15, x: 68.1, y: 67.9, label: "이방밸브" },
   { n: 17, x: 82.8, y: 67.9, label: "수면게이지", note: "제품 추가 예정" },
-  { n: 18, x: 62.1, y: 9.2, label: "뒷맨홀", no: "152" },
-  { n: 19, x: 74.5, y: 74.5, label: "드라이브 샤프트(등속조인트)", no: "182" },
+  { n: 18, x: 62.1, y: 9.2, label: "뒷맨홀" },
+  { n: 19, x: 74.5, y: 74.5, label: "드라이브 샤프트(등속조인트)" },
 ];
 
 /** 유조차 배관도. 9번은 어떤 부품인지 확인 전이다. */
 export const tankDiagram: DiagramSpot[] = [
-  { n: 1, x: 13.6, y: 95.0, label: "기어펌프", no: "301" },
-  { n: 2, x: 12.7, y: 73.6, label: "사방밸브", no: "310" },
-  { n: 3, x: 46.7, y: 95.0, label: "이방밸브", no: "320" },
-  { n: 4, x: 5.6, y: 73.6, label: "보텀밸브", no: "325" },
-  { n: 5, x: 40.1, y: 95.0, label: "Y-스트레이너", no: "334" },
-  { n: 6, x: 35.3, y: 95.0, label: "안전밸브", no: "340" },
-  { n: 7, x: 93.7, y: 3.8, label: "맨홀 앗세이", no: "342" },
-  { n: 8, x: 77.9, y: 3.8, label: "보텀핸들", no: "344" },
+  { n: 1, x: 13.6, y: 95.0, label: "기어펌프" },
+  { n: 2, x: 12.7, y: 73.6, label: "사방밸브" },
+  { n: 3, x: 46.7, y: 95.0, label: "이방밸브" },
+  { n: 4, x: 5.6, y: 73.6, label: "보텀밸브" },
+  { n: 5, x: 40.1, y: 95.0, label: "Y-스트레이너" },
+  { n: 6, x: 35.3, y: 95.0, label: "안전밸브" },
+  { n: 7, x: 93.7, y: 3.8, label: "맨홀 앗세이" },
+  { n: 8, x: 77.9, y: 3.8, label: "보텀핸들" },
   { n: 9, x: 85.1, y: 3.8, label: "부품 확인 필요", note: "확인 중" },
 ];
 
@@ -242,3 +243,8 @@ export const diagrams = {
   tank: { line: "3" as Line, title: "유조차", image: `${baseUrl}renewal/diagram-tank.png`, alt: "유조차(탱크로리) 4칸 탱크 배관도", spots: tankDiagram },
 };
 export type DiagramKey = keyof typeof diagrams;
+
+/** 도면 번호 자리에 들어가는 제품들 (사양별 여러 개) */
+export function partsAt(line: Line, n: number): Part[] {
+  return parts.filter((p) => p.line === line && p.diagram === n);
+}
