@@ -1,0 +1,196 @@
+// 리뉴얼 샘플의 제품 팝업 + 견적 바구니.
+// - 팝업이 열리면 주소가 ?p=101 로 바뀐다 → 링크 공유·카탈로그 QR이 바로 그 제품을 연다.
+// - 견적 바구니는 이 브라우저(localStorage)에만 저장되고, 카카오톡·이메일로 보낸다(입력 폼 없음).
+
+interface Opt { no: string; label: string }
+interface ClientPart {
+  no: string; line: string; lineName: string; cat: string; name: string; en: string; desc: string;
+  images: string[]; options?: Opt[]; specs: [string, string][]; diagram?: number; page: number; related?: string[];
+}
+interface ClientData { parts: ClientPart[]; kakaoUrl: string; email: string; diagramUrl: string; productsUrl: string }
+interface BasketItem { no: string; name: string; qty: number }
+
+const KEY = "dy-renewal-basket";
+const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector(sel) as T | null;
+
+function el<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string, string> = {}, text = "") {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  if (text) node.textContent = text;
+  return node;
+}
+
+function loadBasket(): BasketItem[] {
+  try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { return []; }
+}
+function saveBasket(items: BasketItem[]) {
+  try { localStorage.setItem(KEY, JSON.stringify(items)); } catch { /* 저장 불가 환경은 무시 */ }
+}
+
+export function initRenewal() {
+  const dataEl = document.getElementById("rn-data");
+  if (!dataEl) return;
+  const data: ClientData = JSON.parse(dataEl.textContent || "{}");
+  const byNo = new Map(data.parts.map((p) => [p.no, p]));
+  // 옵션 번호(102, 302 …)로 들어와도 본 제품을 찾는다
+  for (const p of data.parts) for (const o of p.options || []) if (!byNo.has(o.no)) byNo.set(o.no, p);
+
+  const dlg = $<HTMLDialogElement>("[data-part-dlg]")!;
+  const basketDlg = $<HTMLDialogElement>("[data-basket-dlg]")!;
+  let cur: ClientPart | null = null;
+  let optNo = "";
+  let qty = 1;
+  let basket = loadBasket();
+
+  // ---------- 견적 바구니 ----------
+  function basketText() {
+    return ["[대양특장 견적 문의]", ...basket.map((b) => `${b.no} ${b.name} × ${b.qty}개`)].join("\n");
+  }
+  function renderBasket() {
+    const total = basket.reduce((s, b) => s + b.qty, 0);
+    document.querySelectorAll("[data-basket-count]").forEach((n) => (n.textContent = String(total)));
+    const list = $("[data-basket-list]")!;
+    list.replaceChildren();
+    for (const b of basket) {
+      const li = el("li");
+      li.append(el("span", { class: "badge", "data-line": b.no[0] }, b.no), el("span", { class: "nm" }, b.name), el("span", { class: "mono" }, `× ${b.qty}`));
+      const rm = el("button", { type: "button", class: "icon-btn", "aria-label": `${b.no} 빼기` }, "✕");
+      rm.addEventListener("click", () => { basket = basket.filter((x) => x.no !== b.no); saveBasket(basket); renderBasket(); });
+      li.append(rm);
+      list.append(li);
+    }
+    $("[data-basket-empty]")!.hidden = basket.length > 0;
+    $("[data-basket-foot]")!.hidden = basket.length === 0;
+    const subject = encodeURIComponent("[홈페이지] 견적 문의");
+    $<HTMLAnchorElement>("[data-send-mail]")!.href = `mailto:${data.email}?subject=${subject}&body=${encodeURIComponent(basketText() + "\n\n회사명/연락처: ")}`;
+  }
+  document.querySelectorAll("[data-basket-open]").forEach((b) => b.addEventListener("click", () => { renderBasket(); basketDlg.showModal(); }));
+  $("[data-basket-close]")!.addEventListener("click", () => basketDlg.close());
+  $("[data-send-kakao]")!.addEventListener("click", async () => {
+    const msg = $("[data-basket-msg]")!;
+    try { await navigator.clipboard.writeText(basketText()); msg.textContent = "목록을 복사했습니다. 카카오톡 상담창에 붙여넣기 해 주세요."; }
+    catch { msg.textContent = "복사가 막혀 있어요. 아래 목록을 직접 적어 보내 주세요."; }
+    window.open(data.kakaoUrl, "_blank", "noopener");
+  });
+
+  // ---------- 제품 팝업 ----------
+  function setUrl(no: string | null) {
+    const u = new URL(location.href);
+    if (no) u.searchParams.set("p", no); else u.searchParams.delete("p");
+    history.replaceState(null, "", u);
+  }
+
+  function showImage(i: number) {
+    if (!cur) return;
+    $<HTMLImageElement>("[data-dlg-img]", dlg)!.src = cur.images[i];
+    dlg.querySelectorAll("[data-dlg-thumbs] button").forEach((b, j) => b.setAttribute("aria-pressed", String(i === j)));
+  }
+
+  function renderOptionState() {
+    if (!cur) return;
+    $("[data-dlg-badge]", dlg)!.textContent = optNo;
+    $("[data-dlg-url]", dlg)!.textContent = `dyic.kr/p/${optNo}`;
+    dlg.querySelectorAll("[data-dlg-opts] button").forEach((b) => b.setAttribute("aria-pressed", String((b as HTMLElement).dataset.no === optNo)));
+    const spec = $("[data-dlg-spec]", dlg)!;
+    spec.replaceChildren();
+    const rows: [string, string][] = [["부품번호", optNo]];
+    const opt = cur.options?.find((o) => o.no === optNo);
+    if (opt) rows.push(["옵션", opt.label]);
+    rows.push(...cur.specs);
+    for (const [k, v] of rows) { const d = el("div"); d.append(el("dt", {}, k), el("dd", {}, v)); spec.append(d); }
+  }
+
+  function openPart(no: string) {
+    const p = byNo.get(no);
+    if (!p) return;
+    cur = p;
+    optNo = p.options?.some((o) => o.no === no) ? no : (p.options?.[0]?.no ?? p.no);
+    qty = 1;
+    $("[data-qty-val]", dlg)!.textContent = "1";
+    $("[data-toast]", dlg)!.hidden = true;
+    $("[data-dlg-crumb]", dlg)!.textContent = `제품 › ${p.lineName} › ${p.cat}`;
+    $("[data-dlg-badge]", dlg)!.setAttribute("data-line", p.line);
+    $("[data-dlg-line]", dlg)!.textContent = p.lineName;
+    $("[data-dlg-name]", dlg)!.textContent = p.name;
+    $("[data-dlg-en]", dlg)!.textContent = p.en;
+    $("[data-dlg-desc]", dlg)!.textContent = p.desc;
+    $<HTMLImageElement>("[data-dlg-img]", dlg)!.alt = p.name;
+
+    const thumbs = $("[data-dlg-thumbs]", dlg)!;
+    thumbs.replaceChildren();
+    if (p.images.length > 1) p.images.forEach((src, i) => {
+      const b = el("button", { type: "button", "aria-label": `사진 ${i + 1}` });
+      b.append(el("img", { src, alt: "" }));
+      b.addEventListener("click", () => showImage(i));
+      thumbs.append(b);
+    });
+    showImage(0);
+
+    const optsWrap = $("[data-dlg-opts-wrap]", dlg)!;
+    const opts = $("[data-dlg-opts]", dlg)!;
+    opts.replaceChildren();
+    optsWrap.hidden = !p.options?.length;
+    for (const o of p.options || []) {
+      const b = el("button", { type: "button", "data-no": o.no });
+      b.append(el("span", { class: "mono", style: "font-weight:600" }, o.no), document.createTextNode(" " + o.label));
+      b.addEventListener("click", () => { optNo = o.no; renderOptionState(); setUrl(optNo); });
+      opts.append(b);
+    }
+    renderOptionState();
+
+    const chips = $("[data-dlg-chips]", dlg)!;
+    chips.replaceChildren();
+    if (p.diagram) chips.append(el("a", { href: `${data.diagramUrl}?n=${p.diagram}` }, `배관도 ${p.diagram}번 위치 보기`));
+    chips.append(el("span", {}, `카탈로그 p.${p.page}`));
+
+    const rel = $("[data-dlg-related]", dlg)!;
+    rel.replaceChildren();
+    const relParts = (p.related || []).map((n) => byNo.get(n)).filter(Boolean) as ClientPart[];
+    $("[data-dlg-related-wrap]", dlg)!.hidden = relParts.length === 0;
+    for (const r of relParts) {
+      const b = el("button", { type: "button" });
+      b.append(el("img", { src: r.images[r.images.length - 1], alt: "" }), el("span", { class: "badge", "data-line": r.line }, r.no), document.createTextNode(r.name));
+      b.addEventListener("click", () => openPart(r.no));
+      rel.append(b);
+    }
+
+    setUrl(optNo);
+    if (!dlg.open) dlg.showModal();
+    dlg.scrollTop = 0;
+  }
+
+  dlg.querySelectorAll<HTMLButtonElement>("[data-qty]").forEach((b) => b.addEventListener("click", () => {
+    qty = Math.max(1, qty + Number(b.dataset.qty));
+    $("[data-qty-val]", dlg)!.textContent = String(qty);
+  }));
+  $("[data-add]", dlg)!.addEventListener("click", () => {
+    if (!cur) return;
+    const opt = cur.options?.find((o) => o.no === optNo);
+    const name = opt ? `${cur.name} (${opt.label})` : cur.name;
+    const hit = basket.find((b) => b.no === optNo);
+    if (hit) hit.qty += qty; else basket.push({ no: optNo, name, qty });
+    saveBasket(basket);
+    renderBasket();
+    const t = $("[data-toast]", dlg)!;
+    t.textContent = `${optNo} ${name} ${qty}개를 견적 바구니에 담았습니다.`;
+    t.hidden = false;
+  });
+  $("[data-dlg-close]", dlg)!.addEventListener("click", () => dlg.close());
+  dlg.addEventListener("close", () => setUrl(null));
+  // 배경(바깥) 클릭으로 닫기
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+  basketDlg.addEventListener("click", (e) => { if (e.target === basketDlg) basketDlg.close(); });
+
+  // 페이지 안의 [data-open-part] 버튼
+  document.addEventListener("click", (e) => {
+    const t = (e.target as HTMLElement).closest<HTMLElement>("[data-open-part]");
+    if (t) { e.preventDefault(); openPart(t.dataset.openPart!); }
+  });
+
+  renderBasket();
+  const initial = new URL(location.href).searchParams.get("p");
+  if (initial) openPart(initial);
+
+  // 다른 스크립트(배관도)에서 쓸 수 있게
+  (window as unknown as { dyOpenPart: (no: string) => void }).dyOpenPart = openPart;
+}

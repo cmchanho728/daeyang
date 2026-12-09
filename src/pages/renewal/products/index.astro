@@ -1,0 +1,106 @@
+---
+import RenewalLayout from "../../../layouts/RenewalLayout.astro";
+import { parts, lines } from "../../../data/renewal/parts";
+
+const tabs = [
+  { id: "all", label: "전체", code: "" },
+  { id: "1", label: lines["1"].name, code: lines["1"].code },
+  { id: "3", label: lines["3"].name, code: lines["3"].code },
+];
+const cats = [...new Set(parts.map((p) => p.cat))];
+---
+
+<RenewalLayout title="제품" current="products">
+  <div class="wrap" style="padding-top:32px">
+    <div class="head">
+      <div>
+        <h1>제품</h1>
+        <p>카드를 누르면 사양·옵션·견적 담기가 열립니다. 주소창의 <span class="mono">?p=번호</span>로 바로 열 수도 있습니다.</p>
+      </div>
+      <div class="search" role="search">
+        <label for="pq" class="sr">부품번호 또는 품명 검색</label>
+        <input id="pq" type="search" placeholder="부품번호 또는 품명" autocomplete="off" />
+      </div>
+    </div>
+
+    <div class="filters">
+      <div class="tabs" role="group" aria-label="차량 종류">
+        {tabs.map((t) => (
+          <button type="button" data-line-tab={t.id} aria-pressed={t.id === "all" ? "true" : "false"}>
+            {t.code && <span class="mono">{t.code}</span>} {t.label}
+          </button>
+        ))}
+      </div>
+      <div class="cats" role="group" aria-label="품목">
+        <button type="button" data-cat="all" aria-pressed="true">모든 품목</button>
+        {cats.map((c) => <button type="button" data-cat={c} aria-pressed="false">{c}</button>)}
+      </div>
+    </div>
+
+    <p class="result" aria-live="polite" data-result></p>
+    <div class="part-grid">
+      {parts.map((p) => (
+        <button
+          class="part-card"
+          type="button"
+          data-open-part={p.no}
+          data-line={p.line}
+          data-cat={p.cat}
+          data-search={[p.no, ...(p.options || []).map((o) => o.no), p.name, p.en, p.cat].join(" ").toLowerCase()}
+        >
+          <span class="ph">
+            <img src={p.images[p.images.length - 1]} alt="" loading="lazy" />
+            <span class="badge" data-line={p.line}>{p.no}</span>
+            {p.options && p.options.length > 1 && <span class="opt">옵션 {p.options.length}</span>}
+          </span>
+          <span class="body"><span class="nm">{p.name}</span><span class="sub">{lines[p.line].name} · {p.cat}</span></span>
+        </button>
+      ))}
+    </div>
+    <p class="empty" data-empty hidden>찾는 부품이 없습니다. 카카오톡이나 전화로 문의해 주세요.</p>
+  </div>
+</RenewalLayout>
+
+<script>
+  const cards = [...document.querySelectorAll<HTMLElement>(".part-card[data-line]")];
+  const input = document.getElementById("pq") as HTMLInputElement;
+  const url = new URL(location.href);
+  let line = url.searchParams.get("line") || "all";
+  let cat = "all";
+  input.value = url.searchParams.get("q") || "";
+
+  function apply() {
+    const q = input.value.trim().toLowerCase();
+    let shown = 0;
+    for (const c of cards) {
+      const ok = (line === "all" || c.dataset.line === line) && (cat === "all" || c.dataset.cat === cat) && (!q || (c.dataset.search || "").includes(q));
+      c.hidden = !ok;
+      if (ok) shown++;
+    }
+    document.querySelectorAll<HTMLElement>("[data-line-tab]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lineTab === line)));
+    document.querySelectorAll<HTMLElement>("[data-cat]").forEach((b) => { if (b.tagName === "BUTTON") b.setAttribute("aria-pressed", String(b.dataset.cat === cat)); });
+    (document.querySelector("[data-result]") as HTMLElement).textContent = `${shown}개 품목`;
+    (document.querySelector("[data-empty]") as HTMLElement).hidden = shown > 0;
+  }
+  document.querySelectorAll<HTMLElement>("[data-line-tab]").forEach((b) => b.addEventListener("click", () => { line = b.dataset.lineTab!; apply(); }));
+  document.querySelectorAll<HTMLElement>("button[data-cat]").forEach((b) => b.addEventListener("click", () => { cat = b.dataset.cat!; apply(); }));
+  input.addEventListener("input", apply);
+  apply();
+</script>
+
+<style>
+  .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+  h1 { margin: 0; font-size: 30px; }
+  .head p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+  .search input { border: 1px solid #d5d8e0; border-radius: 8px; padding: 12px 14px; font-size: 15px; font-family: inherit; width: 320px; max-width: 100%; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .filters { display: flex; flex-direction: column; gap: 10px; margin-bottom: 8px; }
+  .tabs, .cats { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tabs button { border: 1px solid #d5d8e0; background: #fff; color: var(--ink); padding: 10px 18px; border-radius: 24px; font-size: 15px; font-weight: 600; min-height: 44px; }
+  .tabs button[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .cats button { border: 0; background: var(--bg-soft); color: var(--text); padding: 6px 12px; border-radius: 6px; font-size: 13px; min-height: 34px; }
+  .cats button[aria-pressed="true"] { background: #e4e6f2; color: var(--navy); font-weight: 600; }
+  .result { color: var(--muted); font-size: 13px; margin: 14px 0 10px; }
+  .empty { text-align: center; color: var(--muted); padding: 40px 0; }
+  .part-card[hidden] { display: none; }
+</style>

@@ -1,0 +1,164 @@
+---
+// 리뉴얼 디자인 샘플(/renewal/) 전용 레이아웃.
+// 기존 사이트(BaseLayout)와 분리해 두어 운영 페이지에는 영향이 없다.
+// 검색엔진에는 노출하지 않는다(noindex).
+import "../styles/renewal.css";
+import { site } from "../config/site";
+import { baseUrl as base } from "../utils/url";
+import { parts, lines } from "../data/renewal/parts";
+
+interface Props {
+  title: string;
+  current?: "home" | "products" | "diagram";
+}
+const { title, current } = Astro.props;
+const r = `${base}renewal/`;
+const nav = [
+  { id: "products", label: "제품", href: `${r}products/` },
+  { id: "diagram", label: "배관도로 찾기", href: `${r}diagram/` },
+  { id: "catalog", label: "카탈로그", href: `${base}catalog/` },
+  { id: "about", label: "회사소개", href: `${base}about/` },
+  { id: "location", label: "오시는 길", href: `${base}location/` },
+];
+// 팝업에서 쓰는 데이터(클라이언트로 전달)
+const clientData = {
+  parts: parts.map((p) => ({ ...p, lineName: lines[p.line].name })),
+  kakaoUrl: site.kakaoUrl,
+  email: site.email,
+  diagramUrl: `${r}diagram/`,
+  productsUrl: `${r}products/`,
+};
+---
+
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title} | {site.shortName} 리뉴얼 시안</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="rn">
+    <div class="rn-preview-note">리뉴얼 디자인 시안입니다. 운영 중인 홈페이지에는 아직 반영되지 않았습니다.</div>
+    <div class="rn-top">
+      <div class="wrap">
+        <span>분뇨차 · 유조차 펌프와 밸브 · 2000년부터 직접 생산</span>
+        <span style="display:flex;gap:18px;flex-wrap:wrap">
+          <a href={site.phone.href} class="mono">{site.phone.display}</a>
+          <a href={site.kakaoUrl} target="_blank" rel="noopener">카카오톡 상담</a>
+        </span>
+      </div>
+    </div>
+    <header class="rn-head">
+      <div class="wrap">
+        <a class="rn-logo" href={r}>
+          <span class="mark">DY</span>
+          <span><strong>{site.shortName}</strong><small>DAEYANG SPECIAL VEHICLE PARTS</small></span>
+        </a>
+        <nav class="rn-nav" aria-label="주요 메뉴">
+          {nav.map((n) => (
+            <a href={n.href} aria-current={current === n.id ? "page" : undefined}>{n.label}</a>
+          ))}
+        </nav>
+        <button class="btn btn-line basket-btn" type="button" data-basket-open>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M9 8h6M9 12h6M9 16h3" /></svg>
+          견적 바구니 <span class="count" data-basket-count>0</span>
+        </button>
+      </div>
+    </header>
+
+    <main><slot /></main>
+
+    <footer class="rn-foot">
+      <div class="wrap">
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <strong style="font-size:17px">{site.companyName}</strong>
+          <span>{site.address}</span>
+          <span>(구) {site.formerName}</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <span>전화 <a class="mono" href={site.phone.href}>{site.phone.display}</a></span>
+          <span>이메일 <a href={`mailto:${site.email}`}>{site.email}</a></span>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start">
+          <a class="btn btn-kakao" href={site.kakaoUrl} target="_blank" rel="noopener">카카오톡 상담</a>
+          <a class="btn" style="border-color:#4a4f5e;color:#fff" href={site.phone.href}>전화 걸기</a>
+        </div>
+      </div>
+    </footer>
+
+    <!-- 제품 팝업: 목록·배관도·메인 어디서든 같은 창이 열린다 -->
+    <dialog class="part-dlg" data-part-dlg aria-labelledby="dlg-title">
+      <div class="dlg-top">
+        <span data-dlg-crumb></span>
+        <span style="display:flex;gap:10px;align-items:center">
+          <span class="mono" data-dlg-url></span>
+          <button class="icon-btn" type="button" data-dlg-close aria-label="닫기">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15171F" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </span>
+      </div>
+      <div class="dlg-main">
+        <div class="dlg-gal">
+          <img class="main" data-dlg-img alt="" />
+          <div class="thumbs" data-dlg-thumbs></div>
+        </div>
+        <div class="dlg-info">
+          <div style="display:flex;gap:8px;align-items:center"><span class="badge" data-dlg-badge></span><span style="font-size:13px;color:var(--muted)" data-dlg-line></span></div>
+          <div><h2 id="dlg-title" data-dlg-name></h2><div class="en" data-dlg-en></div></div>
+          <p data-dlg-desc></p>
+          <div data-dlg-opts-wrap hidden>
+            <div style="font-size:13px;font-weight:600;margin-bottom:8px">옵션 (부품번호)</div>
+            <div class="opts" data-dlg-opts></div>
+          </div>
+          <dl class="spec" data-dlg-spec></dl>
+          <div class="chips" data-dlg-chips></div>
+          <div class="buy">
+            <div class="qty">
+              <button type="button" data-qty="-1" aria-label="수량 줄이기">−</button>
+              <output data-qty-val aria-live="polite">1</output>
+              <button type="button" data-qty="1" aria-label="수량 늘리기">+</button>
+            </div>
+            <button class="btn btn-primary" style="flex:1;min-width:180px" type="button" data-add>견적 바구니에 담기</button>
+            <a class="btn btn-kakao" href={site.kakaoUrl} target="_blank" rel="noopener">카톡 문의</a>
+          </div>
+          <div class="toast" data-toast hidden aria-live="polite"></div>
+        </div>
+      </div>
+      <div class="related" data-dlg-related-wrap>
+        <span style="font-size:14px;font-weight:600;margin-right:6px">같은 배관에 쓰는 부품</span>
+        <span style="display:contents" data-dlg-related></span>
+      </div>
+    </dialog>
+
+    <!-- 견적 바구니: 입력 폼 없이 카카오톡·이메일로 보낸다 -->
+    <dialog class="basket-dlg" data-basket-dlg aria-labelledby="basket-title">
+      <div class="dlg-top">
+        <strong id="basket-title" style="color:var(--ink);font-size:16px">견적 바구니</strong>
+        <button class="icon-btn" type="button" data-basket-close aria-label="닫기">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15171F" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        </button>
+      </div>
+      <ul class="basket-list" data-basket-list></ul>
+      <div class="basket-empty" data-basket-empty>담은 부품이 없습니다. 제품 창에서 "견적 바구니에 담기"를 눌러 주세요.</div>
+      <div class="basket-foot" data-basket-foot>
+        <button class="btn btn-kakao" type="button" data-send-kakao>목록 복사하고 카카오톡 상담 열기</button>
+        <a class="btn btn-line" data-send-mail href="#">이메일로 보내기</a>
+        <p data-basket-msg>카카오톡은 목록을 복사한 뒤 상담창에 붙여넣기 해 주세요.</p>
+      </div>
+    </dialog>
+
+    <script is:inline type="application/json" id="rn-data" set:html={JSON.stringify(clientData)} />
+    <script>
+      import { initRenewal } from "../scripts/renewal";
+      initRenewal();
+    </script>
+  </body>
+</html>
