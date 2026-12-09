@@ -1,0 +1,79 @@
+---
+// 기존 오시는 길(src/pages/location) 내용을 리뉴얼 디자인으로 옮긴 페이지
+import RenewalLayout from "../../../layouts/RenewalLayout.astro";
+import { site } from "../../../config/site";
+
+const q = encodeURIComponent(site.address);
+---
+
+<RenewalLayout
+  title="오시는 길"
+  current="location"
+  description={`${site.shortName} 오시는 길 안내입니다. ${site.address}에 있으며, 지도로 위치를 확인하고 전화(${site.phone.display})로 문의하실 수 있습니다.`}
+>
+  <div class="wrap" style="padding-top:32px">
+    <h1>오시는 길</h1>
+    <p class="sub">{site.companyName} 공장 위치입니다. 방문 전 전화나 카카오톡으로 연락 주시면 안내해 드립니다.</p>
+
+    <div class="layout">
+      <div class="map">
+        <iframe
+          title={`${site.shortName} 위치 지도`}
+          src={`https://www.google.com/maps?q=${q}&output=embed`}
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          allowfullscreen
+        ></iframe>
+      </div>
+
+      <aside class="info">
+        <div class="blk">
+          <span class="lbl">주소</span>
+          <strong class="addr" data-address={site.address}>{site.address}</strong>
+          <button class="btn btn-line" type="button" data-copy-address>주소 복사</button>
+        </div>
+        <div class="blk">
+          <span class="lbl">지도 앱으로 보기</span>
+          <div class="row">
+            <a class="btn btn-line" href={`https://map.naver.com/p/search/${q}`} target="_blank" rel="noopener">네이버지도</a>
+            <a class="btn btn-line" href={`https://map.kakao.com/link/search/${q}`} target="_blank" rel="noopener">카카오맵</a>
+          </div>
+        </div>
+        <div class="blk">
+          <span class="lbl">연락처</span>
+          <a class="line" href={site.phone.href}>전화 <span class="mono">{site.phone.display}</span></a>
+          <a class="line" href={`mailto:${site.email}`}>이메일 {site.email}</a>
+          <a class="btn btn-kakao" href={site.kakaoUrl} target="_blank" rel="noopener">카카오톡 상담</a>
+        </div>
+      </aside>
+    </div>
+  </div>
+</RenewalLayout>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>("[data-copy-address]");
+  const addr = document.querySelector<HTMLElement>("[data-address]");
+  if (btn && addr) {
+    const label = btn.textContent;
+    btn.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(addr.dataset.address || ""); btn.textContent = "복사됨"; }
+      catch { btn.textContent = "복사 실패"; }
+      setTimeout(() => (btn.textContent = label), 1500);
+    });
+  }
+</script>
+
+<style>
+  h1 { margin: 0; font-size: 30px; }
+  .sub { margin: 6px 0 24px; color: var(--muted); }
+  .layout { display: flex; gap: 24px; flex-wrap: wrap; align-items: stretch; }
+  .map { flex: 999 1 560px; min-width: 0; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--bg-soft); }
+  .map iframe { display: block; width: 100%; height: 100%; min-height: 420px; border: 0; }
+  .info { flex: 1 1 300px; min-width: 0; border: 1px solid var(--border); border-radius: 12px; padding: 22px; display: flex; flex-direction: column; gap: 22px; }
+  .blk { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+  .lbl { font-size: 13px; font-weight: 600; color: var(--muted); }
+  .addr { font-size: 18px; line-height: 1.5; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .line { color: var(--ink) !important; font-size: 15px; }
+  @media (max-width: 640px) { .map iframe { min-height: 300px; } }
+</style>

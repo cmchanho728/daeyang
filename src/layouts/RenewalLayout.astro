@@ -10,7 +10,7 @@ import { parts, lines } from "../data/renewal/parts";
 interface Props {
   title: string;
   description?: string;
-  current?: "home" | "products" | "diagram";
+  current?: "home" | "products" | "diagram" | "about" | "location";
 }
 const {
   title,
@@ -24,8 +24,8 @@ const nav = [
   { id: "products", label: "제품", href: `${r}products/` },
   { id: "diagram", label: "배관도로 찾기", href: `${r}diagram/` },
   { id: "catalog", label: "카탈로그", href: `${base}catalog/` },
-  { id: "about", label: "회사소개", href: `${base}about/` },
-  { id: "location", label: "오시는 길", href: `${base}location/` },
+  { id: "about", label: "회사소개", href: `${r}about/` },
+  { id: "location", label: "오시는 길", href: `${r}location/` },
 ];
 // 팝업에서 쓰는 데이터(클라이언트로 전달)
 const clientData = {
