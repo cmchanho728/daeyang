@@ -1,13 +1,17 @@
 ---
 import RenewalLayout from "../../../layouts/RenewalLayout.astro";
-import { partByNo, vacuumDiagram } from "../../../data/renewal/parts";
-import { baseUrl as base } from "../../../utils/url";
+import { partByNo, diagrams, lines } from "../../../data/renewal/parts";
 
-const r = `${base}renewal/`;
-const spots = vacuumDiagram.map((d) => {
-  const p = d.no ? partByNo[d.no] : undefined;
-  return { ...d, img: p ? p.images[p.images.length - 1] : "", name: p?.name ?? "", desc: p?.desc ?? "" };
-});
+// 분뇨차·유조차 배관도를 모두 만들어 두고 탭으로 바꿔 보여 준다. 주소: ?d=vacuum|tank&n=번호
+const boards = Object.entries(diagrams).map(([key, d]) => ({
+  key,
+  ...d,
+  code: lines[d.line].code,
+  spots: d.spots.map((s) => {
+    const p = s.no ? partByNo[s.no] : undefined;
+    return { ...s, img: p ? p.images[p.images.length - 1] : "", name: p?.name ?? "", desc: p?.desc ?? "" };
+  }),
+}));
 ---
 
 <RenewalLayout title="배관도로 찾기" current="diagram">
@@ -18,40 +22,43 @@ const spots = vacuumDiagram.map((d) => {
         <p>도면의 번호를 누르면 그 자리에 들어가는 부품이 열립니다.</p>
       </div>
       <div class="tabs" role="group" aria-label="차량 종류">
-        <button type="button" aria-pressed="true">분뇨차 <span class="mono">1xx</span></button>
-        <button type="button" aria-pressed="false" disabled title="준비 중">유조차 <span class="mono">3xx</span> · 준비 중</button>
+        {boards.map((b, i) => (
+          <button type="button" data-board-tab={b.key} aria-pressed={i === 0 ? "true" : "false"}>{b.title} <span class="mono">{b.code}</span></button>
+        ))}
       </div>
     </div>
 
     <div class="layout">
       <div class="board">
-        <div class="stage">
-          <img src={`${r}diagram-vacuum.png`} alt="분뇨차 탱크 배관도. 1번부터 19번까지 부품 위치 표시" />
-          {spots.map((s) => (
-            <button
-              type="button"
-              class="spot mono"
-              data-n={s.n}
-              data-mapped={s.no ? "1" : "0"}
-              style={`left:${s.x}%;top:${s.y}%`}
-              aria-label={`${s.n}번 ${s.label}${s.no ? ` (부품번호 ${s.no})` : " (부품번호 없음)"}`}
-            >{s.n}</button>
-          ))}
-          <span class="tag mono" data-tag hidden></span>
-        </div>
+        {boards.map((b, i) => (
+          <div class="stage" data-board={b.key} hidden={i !== 0}>
+            <img src={b.image} alt={`${b.alt}. 번호를 눌러 부품을 확인하세요`} />
+            {b.spots.map((s) => (
+              <button
+                type="button"
+                class="spot mono"
+                data-n={s.n}
+                data-mapped={s.no ? "1" : "0"}
+                style={`left:${s.x}%;top:${s.y}%`}
+                aria-label={`${b.title} ${s.n}번 ${s.label}${s.no ? ` (부품번호 ${s.no})` : ""}`}
+              >{s.n}</button>
+            ))}
+            <span class="tag mono" data-tag hidden></span>
+          </div>
+        ))}
         <div class="legend-key">
           <span><i class="k on"></i>선택한 부품</span>
-          <span><i class="k none"></i>카탈로그 번호 없음 (차체 또는 미등록)</span>
+          <span><i class="k none"></i>부품번호 없음 (차체·추가 예정·확인 중)</span>
         </div>
       </div>
 
       <aside class="panel" aria-live="polite">
-        <div class="pic"><img data-p-img alt="" /><span data-p-none hidden>카탈로그에 등록된 부품이 없습니다</span></div>
+        <div class="pic"><img data-p-img alt="" /><span data-p-none hidden>등록된 부품 사진이 없습니다</span></div>
         <div class="info">
-          <div class="meta"><span class="pill" data-p-n></span><span class="badge" data-line="1" data-p-no></span></div>
+          <div class="meta"><span class="pill" data-p-n></span><span class="badge" data-p-no></span></div>
           <h2 data-p-name></h2>
           <p data-p-desc></p>
-          <div class="acts" data-p-acts>
+          <div data-p-acts>
             <button class="btn btn-primary" type="button" data-p-open>제품 상세 · 견적 담기</button>
           </div>
         </div>
@@ -59,51 +66,80 @@ const spots = vacuumDiagram.map((d) => {
     </div>
 
     <h2 class="h2">도면 번호 ↔ 부품번호</h2>
-    <div class="legend">
-      {spots.map((s) => (
-        <button type="button" data-n={s.n}>
-          <span class="num mono">{s.n}</span>
-          <span style="flex:1">{s.label}</span>
-          <span class="mono" style={`font-weight:600;color:${s.no ? "var(--navy)" : "#8a8f9c"}`}>{s.no ?? "번호 없음"}</span>
-        </button>
-      ))}
-    </div>
+    {boards.map((b, i) => (
+      <div class="legend" data-legend={b.key} hidden={i !== 0}>
+        {b.spots.map((s) => (
+          <button type="button" data-n={s.n}>
+            <span class="num mono">{s.n}</span>
+            <span style="flex:1">{s.label}</span>
+            <span class="mono" style={`font-weight:600;color:${s.no ? lines[b.line].color : "#8a8f9c"}`}>{s.no ?? s.note ?? "번호 없음"}</span>
+          </button>
+        ))}
+      </div>
+    ))}
   </div>
-  <script is:inline type="application/json" id="spots" set:html={JSON.stringify(spots)} />
+  <script is:inline type="application/json" id="boards" set:html={JSON.stringify(boards)} />
 </RenewalLayout>
 
 <script>
-  interface Spot { n: number; x: number; y: number; label: string; no?: string; img: string; name: string; desc: string }
-  const spots: Spot[] = JSON.parse(document.getElementById("spots")!.textContent || "[]");
-  const q = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector(s) as T;
-  let sel = Number(new URL(location.href).searchParams.get("n")) || 6;
+  interface Spot { n: number; x: number; y: number; label: string; no?: string; note?: string; img: string; name: string; desc: string }
+  interface Board { key: string; line: string; title: string; spots: Spot[] }
+  const boards: Board[] = JSON.parse(document.getElementById("boards")!.textContent || "[]");
+  const q = <T extends HTMLElement = HTMLElement>(s: string, root: ParentNode = document) => root.querySelector(s) as T;
+  const params = new URL(location.href).searchParams;
+  let key = boards.some((b) => b.key === params.get("d")) ? params.get("d")! : boards[0].key;
+  let sel = Number(params.get("n")) || 0;
 
   function render() {
-    const s = spots.find((x) => x.n === sel) || spots[0];
-    document.querySelectorAll<HTMLElement>("[data-n]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.n) === s.n)));
-    const tag = q("[data-tag]");
+    const board = boards.find((b) => b.key === key)!;
+    if (!board.spots.some((s) => s.n === sel)) sel = (board.spots.find((s) => s.no) || board.spots[0]).n;
+    const s = board.spots.find((x) => x.n === sel)!;
+    document.querySelectorAll<HTMLElement>("[data-board-tab]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.boardTab === key)));
+    document.querySelectorAll<HTMLElement>("[data-board]").forEach((el) => (el.hidden = el.dataset.board !== key));
+    document.querySelectorAll<HTMLElement>("[data-legend]").forEach((el) => (el.hidden = el.dataset.legend !== key));
+    const stage = q(`[data-board="${key}"]`);
+    const legend = q(`[data-legend="${key}"]`);
+    [stage, legend].forEach((root) => root.querySelectorAll<HTMLElement>("[data-n]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.n) === s.n))));
+
+    const tag = q("[data-tag]", stage);
     tag.hidden = !s.no;
     if (s.no) {
       tag.textContent = `${s.no} ${s.name}`;
       tag.style.left = `${s.x}%`;
       tag.style.top = `${s.y}%`;
-      tag.style.transform = s.y > 85 ? "translate(-50%, calc(-100% - 24px))" : s.x > 70 ? "translate(calc(-100% - 22px), -50%)" : "translate(22px, -50%)";
+      tag.style.transform =
+        s.y > 85 ? "translate(-50%, calc(-100% - 24px))" :
+        s.y < 10 ? (s.x > 70 ? "translate(calc(-100% + 10px), 24px)" : "translate(-50%, 24px)") :
+        s.x > 70 ? "translate(calc(-100% - 22px), -50%)" : "translate(22px, -50%)";
     }
-    q("[data-p-n]").textContent = `도면 ${s.n}번`;
-    q("[data-p-no]").textContent = s.no || "";
-    q("[data-p-no]").hidden = !s.no;
+    q("[data-p-n]").textContent = `${board.title} 도면 ${s.n}번`;
+    const badge = q("[data-p-no]");
+    badge.textContent = s.no || "";
+    badge.hidden = !s.no;
+    badge.dataset.line = board.line;
     q("[data-p-name]").textContent = s.no ? s.name : s.label;
-    q("[data-p-desc]").textContent = s.no ? s.desc : s.n === 1 ? "차체 탱크입니다. 부품이 아닙니다." : "카탈로그에 부품번호가 없습니다. 판매 품목이면 번호 부여가 필요합니다.";
+    q("[data-p-desc]").textContent = s.no
+      ? s.desc
+      : s.n === 1 && board.key === "vacuum"
+        ? "차체 탱크입니다. 부품이 아닙니다."
+        : s.note === "제품 추가 예정"
+          ? "곧 제품으로 등록할 예정입니다. 지금은 카카오톡이나 전화로 문의해 주세요."
+          : "어떤 부품인지 확인 중입니다. 카카오톡이나 전화로 문의해 주세요.";
     const img = q<HTMLImageElement>("[data-p-img]");
     img.hidden = !s.img;
     if (s.img) { img.src = s.img; img.alt = s.name; }
     q("[data-p-none]").hidden = !!s.img;
     q("[data-p-acts]").hidden = !s.no;
-    const u = new URL(location.href); u.searchParams.set("n", String(s.n)); history.replaceState(null, "", u);
+    const u = new URL(location.href);
+    u.searchParams.set("d", key);
+    u.searchParams.set("n", String(s.n));
+    history.replaceState(null, "", u);
   }
+
+  document.querySelectorAll<HTMLElement>("[data-board-tab]").forEach((b) => b.addEventListener("click", () => { key = b.dataset.boardTab!; sel = 0; render(); }));
   document.querySelectorAll<HTMLElement>("button[data-n]").forEach((b) => b.addEventListener("click", () => { sel = Number(b.dataset.n); render(); }));
   q("[data-p-open]").addEventListener("click", () => {
-    const s = spots.find((x) => x.n === sel);
+    const s = boards.find((b) => b.key === key)!.spots.find((x) => x.n === sel);
     const w = window as unknown as { dyOpenPart?: (no: string) => void };
     if (s?.no && w.dyOpenPart) w.dyOpenPart(s.no);
   });
@@ -117,16 +153,16 @@ const spots = vacuumDiagram.map((d) => {
   .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
   .tabs button { border: 1px solid #d5d8e0; background: #fff; color: var(--ink); padding: 10px 18px; border-radius: 24px; font-size: 15px; font-weight: 600; min-height: 44px; }
   .tabs button[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
-  .tabs button:disabled { color: #8a8f9c; cursor: not-allowed; }
   .layout { display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start; }
   .board { flex: 999 1 620px; min-width: 0; border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
   .stage { position: relative; }
+  .stage[hidden] { display: none; }
   .stage img { width: 100%; display: block; }
   .spot { position: absolute; transform: translate(-50%, -50%); width: 34px; height: 34px; border-radius: 50%; border: 2px solid rgba(200, 90, 12, 0.55); background: transparent; color: transparent; font-size: 14px; font-weight: 700; padding: 0; }
   .spot[data-mapped="0"] { border: 2px dashed #9aa0ae; }
   .spot:hover, .spot:focus-visible { box-shadow: 0 0 0 4px rgba(200, 90, 12, 0.35); }
   .spot[aria-pressed="true"] { background: var(--orange); border-color: var(--orange); color: #fff; }
-  .tag { position: absolute; background: var(--ink); color: #fff; font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 4px; white-space: nowrap; pointer-events: none; }
+  .tag { position: absolute; background: var(--ink); color: #fff; font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 4px; white-space: nowrap; pointer-events: none; z-index: 2; }
   .legend-key { display: flex; gap: 20px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin-top: 12px; }
   .legend-key span { display: flex; gap: 6px; align-items: center; }
   .k { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
@@ -142,6 +178,7 @@ const spots = vacuumDiagram.map((d) => {
   .info p { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text); }
   .h2 { margin: 36px 0 12px; font-size: 20px; }
   .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
+  .legend[hidden] { display: none; }
   .legend button { display: flex; align-items: center; gap: 10px; text-align: left; border: 1px solid var(--border); background: #fff; border-radius: 8px; padding: 8px 12px; font-size: 14px; min-height: 44px; color: var(--ink); }
   .legend button[aria-pressed="true"] { border-color: var(--orange); background: #fff4eb; }
   .num { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--ink); display: flex; align-items: center; justify-content: center; font-size: 12px; flex: none; }

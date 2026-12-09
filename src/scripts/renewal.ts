@@ -140,7 +140,7 @@ export function initRenewal() {
 
     const chips = $("[data-dlg-chips]", dlg)!;
     chips.replaceChildren();
-    if (p.diagram) chips.append(el("a", { href: `${data.diagramUrl}?n=${p.diagram}` }, `배관도 ${p.diagram}번 위치 보기`));
+    if (p.diagram) chips.append(el("a", { href: `${data.diagramUrl}?d=${p.line === "3" ? "tank" : "vacuum"}&n=${p.diagram}` }, `${p.lineName} 배관도 ${p.diagram}번 위치 보기`));
     chips.append(el("span", {}, `카탈로그 p.${p.page}`));
 
     const rel = $("[data-dlg-related]", dlg)!;
