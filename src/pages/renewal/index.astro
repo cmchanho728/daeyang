@@ -75,7 +75,7 @@ const teaser = vacuumDiagram.filter((d) => d.n === 6 || d.n === 11).map((d) => (
         <a class="btn" style="background:#fff;color:var(--navy);align-self:flex-start" href={`${r}diagram/`}>배관도 열기 →</a>
       </div>
       <a class="pic" href={`${r}diagram/`} aria-label="분뇨차 배관도 열기">
-        <img src={`${r}diagram-vacuum.png`} alt="" />
+        <img src={`${r}diagram-vacuum.webp`} alt="" />
         {teaser.map((d) => (
           <span class="mono tag" style={`left:calc(${d.x}% + 34px);top:calc(${d.y}% + 20px)`}>{d.n}번 {d.label} · {d.count}종</span>
         ))}

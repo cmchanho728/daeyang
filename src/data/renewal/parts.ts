@@ -239,8 +239,8 @@ export const tankDiagram: DiagramSpot[] = [
 ];
 
 export const diagrams = {
-  vacuum: { line: "1" as Line, title: "분뇨차", image: `${baseUrl}renewal/diagram-vacuum.png`, alt: "분뇨차 탱크 배관도", spots: vacuumDiagram },
-  tank: { line: "3" as Line, title: "유조차", image: `${baseUrl}renewal/diagram-tank.png`, alt: "유조차(탱크로리) 4칸 탱크 배관도", spots: tankDiagram },
+  vacuum: { line: "1" as Line, title: "분뇨차", image: `${baseUrl}renewal/diagram-vacuum.webp`, alt: "분뇨차 탱크 배관도", spots: vacuumDiagram },
+  tank: { line: "3" as Line, title: "유조차", image: `${baseUrl}renewal/diagram-tank.webp`, alt: "유조차(탱크로리) 4칸 탱크 배관도", spots: tankDiagram },
 };
 export type DiagramKey = keyof typeof diagrams;
 
