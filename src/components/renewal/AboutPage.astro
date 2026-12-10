@@ -1,0 +1,176 @@
+---
+// 회사소개. 한글(/renewal/about/)과 영어(/renewal/en/about/)가 같이 쓴다.
+// 기존 회사소개(src/pages/about) 내용을 옮겼고, 영어 연혁은 예전 카탈로그의 영문 표기를 따랐다.
+import RenewalLayout from "../../layouts/RenewalLayout.astro";
+import { lines, parts } from "../../data/renewal/parts";
+import { baseUrl as base } from "../../utils/url";
+import { type Lang, contactOf, lineNames, rootOf } from "../../i18n/renewal";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const r = rootOf(lang);
+const c = contactOf(lang);
+const L = lineNames[lang];
+
+const t = {
+  ko: {
+    title: "회사소개",
+    description: `${c.shortName}(구 ${c.formerName})은 2000년 설립 이후 분뇨차·유조차용 펌프와 밸브를 생산해온 기업입니다. 인사말과 회사연혁을 확인하세요.`,
+    eyebrow: "회사소개",
+    h1: ["2000년부터 분뇨차·유조차", "펌프와 밸브를 만들어 왔습니다"],
+    lead: `${c.companyName}는 ${c.formerName}가 법인으로 전환한 회사입니다. 분뇨차용 펌프·밸브와 유조차용 펌프·밸브를 전문적으로 생산하고 공급합니다.`,
+    imgAlt: `${c.shortName} 회사 이미지`,
+    greetH: "인사말", greetEn: "Greetings",
+    greet: [
+      "대양특장은 분뇨차용 펌프, 밸브와 유조차용 펌프, 밸브를 전문적으로 생산 및 공급하고 있습니다.",
+      "앞으로도 최상급의 제품을 제공하기 위해 지속적인 연구와 품질 개선에 힘쓰며, 정밀한 기술로 고객의 신뢰에 보답하겠습니다.",
+    ],
+    greetSub: [
+      "Our company supplies pumps and valves for vacuum and tanker trucks.",
+      "We continuously improve quality through research and practical efforts, and strive to provide reliable products with precision engineering.",
+    ],
+    histH: "회사연혁", histEn: "Company History",
+    history: [
+      ["2014.10", 'SUS 4" 기어펌프, SUS 사방밸브, SUS 보텀밸브, SUS 안전밸브 생산'],
+      ["2013.10", `${c.formerName} 확장 이전`],
+      ["2013.01", "진공펌프 10L, 8L 개발"],
+      ["2006.05", `${c.formerName} 확장 이전`],
+      ["2000.01", `${c.formerName} 설립`],
+    ],
+    makeH: "만드는 제품",
+    group: (name: string) => `${name} 부품`,
+    groupSub: (en: string, n: number) => `${en} · ${n}개 품목`,
+    diagram: ["배관도로 찾기", "분뇨차·유조차 배관도"],
+    ctaH: "공장 방문이나 제품 상담이 필요하신가요?",
+    location: "오시는 길", kakao: "카카오톡 상담", phone: "전화",
+  },
+  en: {
+    title: "About Us",
+    description: `${c.shortName} (${c.formerName}) has made pumps and valves for vacuum trucks and fuel tankers since 2000. Read our greeting and company history.`,
+    eyebrow: "About us",
+    h1: ["Pumps and valves for vacuum trucks", "and fuel tankers since 2000"],
+    lead: `${c.companyName} is the incorporated successor of ${c.formerName}. We manufacture and supply pumps and valves for vacuum (septic) trucks and fuel tankers.`,
+    imgAlt: `${c.shortName} company`,
+    greetH: "Greetings", greetEn: "",
+    greet: [
+      "Our company supplies pumps and valves for vacuum and tanker trucks.",
+      "We continuously improve quality through research and practical efforts, and strive to provide reliable products with precision engineering.",
+    ],
+    greetSub: [] as string[],
+    histH: "Company History", histEn: "",
+    history: [
+      ["2014.10", 'Started producing stainless steel 4" gear pumps, four-way valves, bottom valves and safety valves'],
+      ["2013.10", `${c.formerName} moved to a larger factory`],
+      ["2013.01", "Developed 10L and 8L vacuum pumps"],
+      ["2006.05", `${c.formerName} moved to a larger factory`],
+      ["2000.01", `${c.formerName} founded`],
+    ],
+    makeH: "What we make",
+    group: (name: string) => `${name} Parts`,
+    groupSub: (_en: string, n: number) => `${n} items`,
+    diagram: ["Find by diagram", "Vacuum truck and fuel tanker diagrams"],
+    ctaH: "Planning a factory visit or need product advice?",
+    location: "Location", kakao: "KakaoTalk", phone: "Call",
+  },
+}[lang];
+
+const groups = (["1", "3"] as const).map((l) => ({
+  key: l, code: lines[l].code, color: lines[l].color, en: lines[l].en,
+  name: t.group(L[l]), count: parts.filter((p) => p.line === l).length,
+}));
+---
+
+<RenewalLayout lang={lang} title={t.title} current="about" description={t.description}>
+  <section style="background:var(--bg-soft)">
+    <div class="wrap intro">
+      <div class="txt">
+        <p class="eyebrow">{t.eyebrow}</p>
+        <h1>{t.h1[0]}<br />{t.h1[1]}</h1>
+        <p class="lead">{t.lead}</p>
+      </div>
+      <img src={`${base}about-us.jpg`} alt={t.imgAlt} class="intro-img" />
+    </div>
+  </section>
+
+  <section class="wrap sec">
+    <h2 class="h2">{t.greetH} {t.greetEn && <span class="en-t">{t.greetEn}</span>}</h2>
+    <div class="greet">
+      <div>{t.greet.map((p) => <p>{p}</p>)}</div>
+      {t.greetSub.length > 0 && <div class="en">{t.greetSub.map((p) => <p>{p}</p>)}</div>}
+    </div>
+  </section>
+
+  <section class="wrap sec">
+    <h2 class="h2">{t.histH} {t.histEn && <span class="en-t">{t.histEn}</span>}</h2>
+    <ol class="timeline">
+      {t.history.map(([date, desc]) => (
+        <li><span class="date mono">{date}</span><span class="desc">{desc}</span></li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="wrap sec">
+    <h2 class="h2">{t.makeH}</h2>
+    <div class="groups">
+      {groups.map((g) => (
+        <a class="group" href={`${r}products/?line=${g.key}`} style={`--c:${g.color}`}>
+          <span class="mono code">{g.code}</span>
+          <span><strong>{g.name}</strong><span class="sub">{t.groupSub(g.en, g.count)}</span></span>
+          <span class="arr" aria-hidden="true">→</span>
+        </a>
+      ))}
+      <a class="group" href={`${r}diagram/`} style="--c:var(--muted)">
+        <span class="mono code" style="font-size:22px">{lang === "en" ? "DWG" : "도면"}</span>
+        <span><strong>{t.diagram[0]}</strong><span class="sub">{t.diagram[1]}</span></span>
+        <span class="arr" aria-hidden="true">→</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="wrap sec">
+    <div class="cta">
+      <div>
+        <strong>{t.ctaH}</strong>
+        <span>{c.address}</span>
+      </div>
+      <div class="cta-btns">
+        <a class="btn btn-primary" href={`${r}location/`}>{t.location}</a>
+        <a class="btn btn-kakao" href={c.kakaoUrl} target="_blank" rel="noopener">{t.kakao}</a>
+        <a class="btn btn-line" href={c.phone.href}>{t.phone} {c.phone.display}</a>
+      </div>
+    </div>
+  </section>
+</RenewalLayout>
+
+<style>
+  .intro { display: flex; gap: 40px; align-items: center; flex-wrap: wrap; padding-block: 56px; }
+  .intro .txt { flex: 1 1 460px; min-width: 0; }
+  .eyebrow { margin: 0 0 12px; font-size: 14px; font-weight: 600; color: var(--orange); }
+  h1 { margin: 0; font-size: clamp(30px, 4.2vw, 44px); line-height: 1.25; letter-spacing: -0.02em; }
+  .lead { margin: 18px 0 0; font-size: 17px; line-height: 1.7; color: #454a58; max-width: 620px; }
+  .intro-img { flex: 0 1 300px; width: 300px; max-width: 100%; border-radius: 12px; border: 1px solid var(--border); background: #fff; }
+  .sec { padding-top: 56px; }
+  .h2 { margin: 0 0 18px; font-size: 26px; display: flex; align-items: baseline; gap: 10px; }
+  .en-t { font-size: 15px; font-weight: 500; color: var(--muted); }
+  .greet { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px 40px; }
+  .greet p { margin: 0 0 12px; font-size: 16px; line-height: 1.8; color: var(--text); }
+  .greet .en p { color: var(--muted); font-size: 15px; }
+  .timeline { list-style: none; margin: 0; padding: 0 0 0 4px; border-left: 2px solid var(--border); max-width: 760px; }
+  .timeline li { position: relative; display: flex; gap: 20px; padding: 0 0 22px 24px; flex-wrap: wrap; }
+  .timeline li::before { content: ""; position: absolute; left: -8px; top: 5px; width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 3px solid var(--navy); }
+  .timeline li:first-child::before { background: var(--orange); border-color: var(--orange); }
+  .date { width: 76px; flex: none; font-weight: 600; color: var(--navy); }
+  .desc { flex: 1 1 260px; color: var(--ink); line-height: 1.6; }
+  .groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  .group { display: flex; align-items: center; gap: 18px; border: 1px solid var(--border); border-left: 6px solid var(--c); border-radius: 10px; padding: 18px 20px; color: var(--ink) !important; }
+  .group:hover { box-shadow: 0 6px 18px rgba(29, 35, 102, 0.12); }
+  .group .code { font-size: 28px; font-weight: 600; color: var(--c); width: 64px; }
+  .group strong { display: block; font-size: 17px; }
+  .group .sub { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .group .arr { margin-left: auto; color: var(--muted); font-size: 18px; }
+  .cta { background: var(--navy); color: #fff; border-radius: 14px; padding: 28px 32px; display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .cta strong { display: block; font-size: 20px; margin-bottom: 4px; }
+  .cta span { color: #c9cce6; }
+  .cta-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+  .cta .btn-line { background: transparent; color: #fff !important; border-color: rgba(255, 255, 255, 0.5); }
+</style>

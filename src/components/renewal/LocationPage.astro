@@ -1,0 +1,108 @@
+---
+// 오시는 길. 한글(/renewal/location/)과 영어(/renewal/en/location/)가 같이 쓴다.
+// 지도는 한글 주소로 찾는다(검색 정확도). 영어 화면에는 구글 지도 링크를 먼저 둔다.
+import RenewalLayout from "../../layouts/RenewalLayout.astro";
+import { site } from "../../config/site";
+import { type Lang, contactOf } from "../../i18n/renewal";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = contactOf(lang);
+const q = encodeURIComponent(site.address);
+const maps = {
+  google: { label: "Google Maps", href: `https://www.google.com/maps/search/?api=1&query=${q}` },
+  naver: { label: lang === "en" ? "Naver Map" : "네이버지도", href: `https://map.naver.com/p/search/${q}` },
+  kakao: { label: lang === "en" ? "Kakao Map" : "카카오맵", href: `https://map.kakao.com/link/search/${q}` },
+};
+const t = {
+  ko: {
+    title: "오시는 길",
+    description: `${c.shortName} 오시는 길 안내입니다. ${c.address}에 있으며, 지도로 위치를 확인하고 전화(${c.phone.display})로 문의하실 수 있습니다.`,
+    sub: `${c.companyName} 공장 위치입니다. 방문 전 전화나 카카오톡으로 연락 주시면 안내해 드립니다.`,
+    mapTitle: `${c.shortName} 위치 지도`,
+    address: "주소", copy: "주소 복사", copied: "복사됨", copyFail: "복사 실패",
+    apps: "지도 앱으로 보기", contact: "연락처", phone: "전화", email: "이메일", kakao: "카카오톡 상담",
+    mapLinks: [maps.naver, maps.kakao],
+    addrKo: "",
+  },
+  en: {
+    title: "Location",
+    description: `How to find ${c.shortName}: ${c.address}. Call ${c.phone.display} or email us before visiting.`,
+    sub: "Our factory in Yangju, Gyeonggi-do. Please contact us before you visit and we will guide you.",
+    mapTitle: `${c.shortName} location map`,
+    address: "Address", copy: "Copy address", copied: "Copied", copyFail: "Copy failed",
+    apps: "Open in a map app", contact: "Contact", phone: "Phone", email: "Email", kakao: "KakaoTalk",
+    mapLinks: [maps.google, maps.naver, maps.kakao],
+    addrKo: site.address,
+  },
+}[lang];
+---
+
+<RenewalLayout lang={lang} title={t.title} current="location" description={t.description}>
+  <div class="wrap" style="padding-top:32px">
+    <h1>{t.title}</h1>
+    <p class="sub">{t.sub}</p>
+
+    <div class="layout">
+      <div class="map">
+        <iframe
+          title={t.mapTitle}
+          src={`https://www.google.com/maps?q=${q}&output=embed&hl=${lang}`}
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          allowfullscreen
+        ></iframe>
+      </div>
+
+      <aside class="info">
+        <div class="blk">
+          <span class="lbl">{t.address}</span>
+          <strong class="addr" data-address={c.address} data-copied={t.copied} data-copy-fail={t.copyFail}>{c.address}</strong>
+          {t.addrKo && <span class="addr-ko" lang="ko">{t.addrKo}</span>}
+          <button class="btn btn-line" type="button" data-copy-address>{t.copy}</button>
+        </div>
+        <div class="blk">
+          <span class="lbl">{t.apps}</span>
+          <div class="row">
+            {t.mapLinks.map((m) => <a class="btn btn-line" href={m.href} target="_blank" rel="noopener">{m.label}</a>)}
+          </div>
+        </div>
+        <div class="blk">
+          <span class="lbl">{t.contact}</span>
+          <a class="line" href={c.phone.href}>{t.phone} <span class="mono">{c.phone.display}</span></a>
+          <a class="line" href={`mailto:${c.email}`}>{t.email} {c.email}</a>
+          <a class="btn btn-kakao" href={c.kakaoUrl} target="_blank" rel="noopener">{t.kakao}</a>
+        </div>
+      </aside>
+    </div>
+  </div>
+</RenewalLayout>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>("[data-copy-address]");
+  const addr = document.querySelector<HTMLElement>("[data-address]");
+  if (btn && addr) {
+    const label = btn.textContent;
+    btn.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(addr.dataset.address || ""); btn.textContent = addr.dataset.copied || ""; }
+      catch { btn.textContent = addr.dataset.copyFail || ""; }
+      setTimeout(() => (btn.textContent = label), 1500);
+    });
+  }
+</script>
+
+<style>
+  h1 { margin: 0; font-size: 30px; }
+  .sub { margin: 6px 0 24px; color: var(--muted); }
+  .layout { display: flex; gap: 24px; flex-wrap: wrap; align-items: stretch; }
+  .map { flex: 999 1 560px; min-width: 0; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--bg-soft); }
+  .map iframe { display: block; width: 100%; height: 100%; min-height: 420px; border: 0; }
+  .info { flex: 1 1 300px; min-width: 0; border: 1px solid var(--border); border-radius: 12px; padding: 22px; display: flex; flex-direction: column; gap: 22px; }
+  .blk { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+  .lbl { font-size: 13px; font-weight: 600; color: var(--muted); }
+  .addr { font-size: 18px; line-height: 1.5; }
+  .addr-ko { font-size: 13px; color: var(--muted); }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .line { color: var(--ink) !important; font-size: 15px; }
+  @media (max-width: 640px) { .map iframe { min-height: 300px; } }
+</style>

@@ -15,6 +15,16 @@ export const site = {
   address: "경기도 양주시 남면 은남로 76-4",
   siteUrl: "https://www.dyic.kr",
 
+  // 영어 페이지용. 구 상호 영문(Daeyang Company)과 영문 주소는 예전 카탈로그 표기를 따랐다.
+  // companyName(영문 정식 상호)은 확정 전 임시값이다.
+  en: {
+    companyName: "Daeyang Teukjang Co., Ltd.",
+    shortName: "DAEYANG",
+    formerName: "Daeyang Company",
+    address: "76-4, Eunnam-ro, Nam-myeon, Yangju-si, Gyeonggi-do 11426, Republic of Korea",
+    phone: { display: "+82-31-858-2277", href: "tel:+82318582277" },
+  },
+
   // 값이 정해지면 채운다. 빈 문자열이면 화면에 표시하지 않는다.
   representative: "",
   businessRegistrationNumber: "",

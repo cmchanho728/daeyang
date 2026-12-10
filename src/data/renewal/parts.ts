@@ -235,45 +235,45 @@ export const partByNo = Object.fromEntries(parts.map((p) => [p.no, p]));
 
 /** 배관도 번호 → 부품. x, y는 도면 이미지 안의 위치(%). 부품의 diagram 값은 해당 차량(line)의 도면 번호다. */
 /** 도면 번호 자리. 그 자리에 들어가는 제품은 Part.diagram 값으로 찾는다(사양별로 여러 개일 수 있음). */
-export interface DiagramSpot { n: number; x: number; y: number; label: string; note?: string }
+export interface DiagramSpot { n: number; x: number; y: number; label: string; labelEn: string; note?: string }
 
 /** 분뇨차 배관도. 판매 중단 부품(7 보조세퍼레이터, 16 사방밸브 핸들)은 도면에서 지웠다. */
 export const vacuumDiagram: DiagramSpot[] = [
-  { n: 1, x: 37.3, y: 5.7, label: "탱크" },
-  { n: 2, x: 31.8, y: 5.7, label: "세이프티(안전)밸브" },
-  { n: 3, x: 26.4, y: 5.7, label: "메인맨홀" },
-  { n: 4, x: 3.1, y: 15.9, label: "맨홀 볼통" },
-  { n: 5, x: 3.1, y: 21.9, label: "맨홀 볼" },
-  { n: 6, x: 3.1, y: 34.1, label: "사방밸브" },
-  { n: 8, x: 3.1, y: 48.3, label: "탈취기" },
-  { n: 9, x: 22.2, y: 91.4, label: "에어크리너" },
-  { n: 10, x: 26.1, y: 91.4, label: "체크밸브" },
-  { n: 11, x: 31.2, y: 91.4, label: "진공펌프" },
-  { n: 12, x: 37.4, y: 91.4, label: "오일여과기" },
-  { n: 13, x: 43.3, y: 91.4, label: "오일탱크(오일통)" },
-  { n: 14, x: 92.7, y: 67.9, label: "진공 압력게이지" },
-  { n: 15, x: 68.1, y: 67.9, label: "이방밸브" },
-  { n: 17, x: 82.8, y: 67.9, label: "수면게이지", note: "제품 추가 예정" },
-  { n: 18, x: 62.1, y: 9.2, label: "뒷맨홀" },
-  { n: 19, x: 74.5, y: 74.5, label: "드라이브 샤프트(등속조인트)" },
+  { n: 1, x: 37.3, y: 5.7, label: "탱크", labelEn: "Tank" },
+  { n: 2, x: 31.8, y: 5.7, label: "세이프티(안전)밸브", labelEn: "Safety valve" },
+  { n: 3, x: 26.4, y: 5.7, label: "메인맨홀", labelEn: "Main manhole" },
+  { n: 4, x: 3.1, y: 15.9, label: "맨홀 볼통", labelEn: "Manhole ball cage" },
+  { n: 5, x: 3.1, y: 21.9, label: "맨홀 볼", labelEn: "Manhole ball" },
+  { n: 6, x: 3.1, y: 34.1, label: "사방밸브", labelEn: "Four-way valve" },
+  { n: 8, x: 3.1, y: 48.3, label: "탈취기", labelEn: "Deodorizer" },
+  { n: 9, x: 22.2, y: 91.4, label: "에어크리너", labelEn: "Air cleaner" },
+  { n: 10, x: 26.1, y: 91.4, label: "체크밸브", labelEn: "Check valve" },
+  { n: 11, x: 31.2, y: 91.4, label: "진공펌프", labelEn: "Vacuum pump" },
+  { n: 12, x: 37.4, y: 91.4, label: "오일여과기", labelEn: "Oil filter" },
+  { n: 13, x: 43.3, y: 91.4, label: "오일탱크(오일통)", labelEn: "Oil sump" },
+  { n: 14, x: 92.7, y: 67.9, label: "진공 압력게이지", labelEn: "Compound gauge" },
+  { n: 15, x: 68.1, y: 67.9, label: "이방밸브", labelEn: "Two-way valve" },
+  { n: 17, x: 82.8, y: 67.9, label: "수면게이지", labelEn: "Level gauge", note: "제품 추가 예정" },
+  { n: 18, x: 62.1, y: 9.2, label: "뒷맨홀", labelEn: "Rear manhole" },
+  { n: 19, x: 74.5, y: 74.5, label: "드라이브 샤프트(등속조인트)", labelEn: "Drive shaft (CV joint)" },
 ];
 
 /** 유조차 배관도. 9번은 어떤 부품인지 확인 전이다. */
 export const tankDiagram: DiagramSpot[] = [
-  { n: 1, x: 13.6, y: 95.0, label: "기어펌프" },
-  { n: 2, x: 12.7, y: 73.6, label: "사방밸브" },
-  { n: 3, x: 46.7, y: 95.0, label: "이방밸브" },
-  { n: 4, x: 5.6, y: 73.6, label: "보텀밸브" },
-  { n: 5, x: 40.1, y: 95.0, label: "Y-스트레이너" },
-  { n: 6, x: 35.3, y: 95.0, label: "안전밸브" },
-  { n: 7, x: 93.7, y: 3.8, label: "맨홀 앗세이" },
-  { n: 8, x: 77.9, y: 3.8, label: "보텀핸들" },
-  { n: 9, x: 85.1, y: 3.8, label: "부품 확인 필요", note: "확인 중" },
+  { n: 1, x: 13.6, y: 95.0, label: "기어펌프", labelEn: "Gear pump" },
+  { n: 2, x: 12.7, y: 73.6, label: "사방밸브", labelEn: "Four-way valve" },
+  { n: 3, x: 46.7, y: 95.0, label: "이방밸브", labelEn: "Two-way valve" },
+  { n: 4, x: 5.6, y: 73.6, label: "보텀밸브", labelEn: "Bottom valve" },
+  { n: 5, x: 40.1, y: 95.0, label: "Y-스트레이너", labelEn: "Y-strainer" },
+  { n: 6, x: 35.3, y: 95.0, label: "안전밸브", labelEn: "Safety valve" },
+  { n: 7, x: 93.7, y: 3.8, label: "맨홀 앗세이", labelEn: "Manhole assy" },
+  { n: 8, x: 77.9, y: 3.8, label: "보텀핸들", labelEn: "Bottom handle" },
+  { n: 9, x: 85.1, y: 3.8, label: "부품 확인 필요", labelEn: "To be confirmed", note: "확인 중" },
 ];
 
 export const diagrams = {
-  vacuum: { line: "1" as Line, title: "분뇨차", image: `${baseUrl}renewal/diagram-vacuum.webp`, alt: "분뇨차 탱크 배관도", spots: vacuumDiagram },
-  tank: { line: "3" as Line, title: "유조차", image: `${baseUrl}renewal/diagram-tank.webp`, alt: "유조차(탱크로리) 4칸 탱크 배관도", spots: tankDiagram },
+  vacuum: { line: "1" as Line, title: "분뇨차", titleEn: "Vacuum truck", image: `${baseUrl}renewal/diagram-vacuum.webp`, alt: "분뇨차 탱크 배관도", altEn: "Vacuum truck tank piping diagram", spots: vacuumDiagram },
+  tank: { line: "3" as Line, title: "유조차", titleEn: "Fuel tanker", image: `${baseUrl}renewal/diagram-tank.webp`, alt: "유조차(탱크로리) 4칸 탱크 배관도", altEn: "Fuel tanker 4-compartment tank piping diagram", spots: tankDiagram },
 };
 export type DiagramKey = keyof typeof diagrams;
 

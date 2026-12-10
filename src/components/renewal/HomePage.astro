@@ -1,0 +1,211 @@
+---
+// 리뉴얼 메인 화면. 한글(/renewal/)과 영어(/renewal/en/)가 같이 쓴다.
+import RenewalLayout from "../../layouts/RenewalLayout.astro";
+import { parts, lines, vacuumDiagram, partsAt } from "../../data/renewal/parts";
+import { baseUrl as base } from "../../utils/url";
+import { type Lang, lineNames, localizePart, rootOf, ui } from "../../i18n/renewal";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const r = rootOf(lang);
+const img = `${base}renewal/`;
+const L = lineNames[lang];
+const loc = (no: string) => localizePart(parts.find((p) => p.no === no)!, lang);
+
+const t = {
+  ko: {
+    title: "메인",
+    eyebrow: "분뇨차 · 오수차 · 유조차 부품 전문 제조",
+    h1: ["카탈로그 번호로 찾고,", "바로 견적 받으세요"],
+    lead: "카탈로그에 적힌 부품번호를 그대로 입력하면 사양과 사진이 바로 열립니다. 필요한 부품을 견적 바구니에 담아 한 번에 문의하세요.",
+    searchLabel: "부품번호 또는 품명", searchPh: "예) 101, 사방밸브, 기어펌프", search: "검색", quick: "자주 찾는 번호",
+    heroSub: "2대 달던 자리를 1대로 · 400–500 rpm", more: "자세히",
+    linesH: "어떤 차량의 부품을 찾으세요?", linesSub: "번호 앞자리가 차량 종류입니다. 카탈로그 옆면 색과 같습니다.",
+    lineTitle: (l: string, name: string) => (l === "5" ? name : `${name} 부품`),
+    lineDesc: {
+      "1": "진공펌프 3L–10L, 사방·이방·체크밸브, 메인·뒷맨홀, 오일통·여과기, 탈취기",
+      "3": '기어펌프 1½"–4", 사방·보텀·메인밸브, 안전밸브, 맨홀 앗세이',
+      "5": "원형·사각 플랜지 패킹, 밸브시트, 맨홀 패킹. 제품 창에서 맞는 패킹을 함께 보여 줍니다.",
+    },
+    count: (n: number) => `${n}개 품목 보기 →`,
+    diagEyebrow: "배관도로 찾기", diagH: ["이름을 몰라도", "도면에서 누르면 됩니다"],
+    diagP: "분뇨차·유조차 배관도의 번호를 누르면 그 자리에 들어가는 부품이 열립니다. 정비 현장에서 휴대폰으로 바로 확인할 수 있습니다.",
+    diagBtn: "배관도 열기 →", diagAria: "분뇨차 배관도 열기",
+    tag: (n: number, label: string, c: number) => `${n}번 ${label} · ${c}종`,
+    popularH: "많이 찾는 부품", all: "전체 제품 보기 →",
+    book: ["DY 대양특장", "제품 카탈로그"],
+    catH: "카탈로그와 홈페이지는 같은 번호를 씁니다",
+    catP: "새 카탈로그에는 제품마다 QR을 넣어, 찍으면 이 사이트의 해당 제품 창이 바로 열리게 할 예정입니다. 제품 창에서는 카탈로그 몇 쪽에 있는지 알려 드립니다.",
+    catBtn: "카탈로그 PDF 받기",
+  },
+  en: {
+    title: "Home",
+    eyebrow: "Parts for septic, sewage and fuel tanker trucks",
+    h1: ["Find parts by catalog number,", "get a quote fast"],
+    lead: "Type the part number from our catalog to open its specs and photos. Add what you need to your quote list and send one request.",
+    searchLabel: "Part number or name", searchPh: "e.g. 101, four-way valve, gear pump", search: "Search", quick: "Popular",
+    heroSub: "Replaces two pumps with one · 400–500 rpm", more: "Details",
+    linesH: "Which truck are you working on?", linesSub: "The first digit of a part number tells you the truck type. It matches the color tab in our catalog.",
+    lineTitle: (l: string, name: string) => (l === "5" ? name : `${name} Parts`),
+    lineDesc: {
+      "1": "Vacuum pumps 3L–10L, four-way, two-way and check valves, main and rear manholes, oil sumps and filters, deodorizers",
+      "3": 'Gear pumps 1½"–4", four-way, bottom and main valves, safety valves, manhole assemblies',
+      "5": "Round and square flange gaskets, valve seats, manhole gaskets. Matching gaskets are shown on each product.",
+    },
+    count: (n: number) => `View ${n} items →`,
+    diagEyebrow: "Find by diagram", diagH: ["Don't know the name?", "Tap it on the diagram"],
+    diagP: "Tap a number on the vacuum truck or fuel tanker piping diagram to see the parts that fit there. Handy on a phone in the workshop.",
+    diagBtn: "Open diagrams →", diagAria: "Open vacuum truck diagram",
+    tag: (n: number, label: string, c: number) => `${n} ${label} · ${c} types`,
+    popularH: "Popular parts", all: "All products →",
+    book: ["DY DAEYANG", "Product catalog"],
+    catH: "Our catalog and website use the same numbers",
+    catP: "Each product in our new catalog will carry a QR code that opens the same product on this site. Each product window also shows the catalog page.",
+    catBtn: "Download catalog PDF",
+  },
+}[lang];
+
+const popular = parts.filter((p) => p.popular).map((p) => localizePart(p, lang));
+const quick = ["101", "301", "121"].map(loc);
+const hero = loc("101");
+const lineCards = (["1", "3", "5"] as const).map((line) => ({
+  line,
+  title: t.lineTitle(line, L[line]),
+  desc: t.lineDesc[line],
+  img: `${img}parts/${{ "1": "101-b.jpg", "3": "301-a.jpg", "5": "501.jpg" }[line]}`,
+  count: parts.filter((p) => p.line === line).length,
+}));
+const teaser = vacuumDiagram
+  .filter((d) => d.n === 6 || d.n === 11)
+  .map((d) => ({ ...d, text: t.tag(d.n, lang === "en" ? d.labelEn : d.label, partsAt("1", d.n).length) }));
+---
+
+<RenewalLayout lang={lang} title={t.title} current="home">
+  <section style="background:var(--bg-soft)">
+    <div class="wrap hero">
+      <div style="flex:1 1 480px;min-width:0">
+        <p class="eyebrow">{t.eyebrow}</p>
+        <h1>{t.h1[0]}<br />{t.h1[1]}</h1>
+        <p class="lead">{t.lead}</p>
+        <form action={`${r}products/`} method="get" role="search">
+          <label for="q" class="lbl">{t.searchLabel}</label>
+          <div class="search">
+            <input id="q" name="q" placeholder={t.searchPh} autocomplete="off" />
+            <button class="btn btn-primary" type="submit" style="border-radius:0">{t.search}</button>
+          </div>
+        </form>
+        <div class="quick">
+          <span style="color:var(--muted)">{t.quick}</span>
+          {quick.map((p) => (
+            <button type="button" data-open-part={p.no}><span class="mono" style={`color:${lines[p.line].color};font-weight:600`}>{p.no}</span> {p.name}</button>
+          ))}
+        </div>
+      </div>
+      <div class="hero-card">
+        <img src={`${img}parts/101-a.jpg`} alt={hero.name} />
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:10px">
+          <div>
+            <span class="badge" data-line="1">101</span>
+            <div style="font-size:20px;font-weight:700;margin-top:8px">{hero.name}</div>
+            <div style="font-size:14px;color:var(--muted);margin-top:4px">{t.heroSub}</div>
+          </div>
+          <button class="btn btn-line" type="button" data-open-part="101">{t.more}</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" style="padding-top:72px">
+    <h2 class="h2">{t.linesH}</h2>
+    <p class="sub">{t.linesSub}</p>
+    <div class="lines">
+      {lineCards.map((c) => (
+        <a class="line-card" href={`${r}products/?line=${c.line}`} style={`--c:${lines[c.line].color}`}>
+          <span class="mono code">{lines[c.line].code}</span>
+          <strong>{c.title}</strong>
+          <span class="d">{c.desc}</span>
+          <img src={c.img} alt="" />
+          <span class="more">{t.count(c.count)}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap" style="padding-top:56px">
+    <div class="diag-band">
+      <div class="txt">
+        <span style="font-size:14px;font-weight:600;color:#f5a35c">{t.diagEyebrow}</span>
+        <h2>{t.diagH[0]}<br />{t.diagH[1]}</h2>
+        <p>{t.diagP}</p>
+        <a class="btn" style="background:#fff;color:var(--navy);align-self:flex-start" href={`${r}diagram/`}>{t.diagBtn}</a>
+      </div>
+      <a class="pic" href={`${r}diagram/`} aria-label={t.diagAria}>
+        <img src={`${img}diagram-vacuum.webp`} alt="" />
+        {teaser.map((d) => (
+          <span class="mono tag" style={`left:calc(${d.x}% + 34px);top:calc(${d.y}% + 20px)`}>{d.text}</span>
+        ))}
+      </a>
+    </div>
+  </section>
+
+  <section class="wrap" style="padding-top:56px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:20px">
+      <h2 class="h2" style="margin:0">{t.popularH}</h2>
+      <a href={`${r}products/`} style="font-weight:600">{t.all}</a>
+    </div>
+    <div class="part-grid">
+      {popular.map((p) => (
+        <button class="part-card" type="button" data-open-part={p.no}>
+          <span class="ph"><img src={p.images[p.images.length - 1]} alt="" loading="lazy" /><span class="badge" data-line={p.line}>{p.no}</span></span>
+          <span class="body"><span class="nm">{p.name}</span><span class="sub">{p.specs.map(([, v]) => v).slice(0, 2).join(" · ")}</span></span>
+        </button>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap" style="padding-top:56px">
+    <div class="cat-band">
+      <div class="book"><strong>{t.book[0]}</strong><span>{t.book[1]}</span></div>
+      <div style="flex:1 1 380px;min-width:0">
+        <h2 style="margin:0 0 8px;font-size:24px">{t.catH}</h2>
+        <p style="margin:0;color:var(--text);line-height:1.7">{t.catP}</p>
+      </div>
+      <a class="btn btn-primary" href={`${base}catalog.pdf`} download={ui[lang].catalogFile}>{t.catBtn}</a>
+    </div>
+  </section>
+</RenewalLayout>
+
+<style>
+  .hero { display: flex; gap: 40px; flex-wrap: wrap; align-items: center; padding-block: 64px; }
+  .eyebrow { margin: 0 0 14px; font-size: 14px; font-weight: 600; color: var(--orange); }
+  h1 { margin: 0; font-size: clamp(34px, 5vw, 52px); line-height: 1.2; letter-spacing: -0.02em; }
+  .lead { margin: 18px 0 28px; font-size: 18px; line-height: 1.6; color: #454a58; }
+  .lbl { display: block; font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+  .search { display: flex; background: #fff; border: 2px solid var(--navy); border-radius: 8px; overflow: hidden; max-width: 560px; }
+  .search input { flex: 1; border: 0; padding: 14px 16px; font-size: 17px; font-family: inherit; min-width: 0; outline: none; }
+  .quick { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; font-size: 14px; align-items: center; }
+  .quick button { background: #fff; border: 1px solid #d5d8e0; border-radius: 20px; padding: 8px 12px; min-height: 40px; font-size: 14px; }
+  .hero-card { flex: 1 1 420px; min-width: 0; background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 22px; }
+  .hero-card img { width: 100%; aspect-ratio: 16 / 9; object-fit: contain; display: block; }
+  .h2 { margin: 0 0 6px; font-size: 30px; }
+  .sub { margin: 0 0 28px; color: var(--muted); }
+  .lines { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+  .line-card { border: 1px solid var(--border); border-top: 8px solid var(--c); border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 10px; color: var(--ink) !important; }
+  .line-card:hover { box-shadow: 0 6px 18px rgba(29, 35, 102, 0.12); }
+  .line-card .code { font-size: 38px; font-weight: 600; color: var(--c); }
+  .line-card strong { font-size: 21px; }
+  .line-card .d { color: var(--muted); font-size: 15px; line-height: 1.6; min-height: 72px; }
+  .line-card img, .line-card .ph-empty { height: 150px; width: 100%; object-fit: contain; background: var(--photo-bg); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 14px; }
+  .line-card .more { font-weight: 600; color: var(--navy); }
+  .diag-band { background: var(--navy); color: #fff; border-radius: 16px; display: flex; flex-wrap: wrap; overflow: hidden; }
+  .diag-band .txt { flex: 1 1 340px; padding: 44px; display: flex; flex-direction: column; gap: 14px; justify-content: center; }
+  .diag-band h2 { margin: 0; font-size: 30px; line-height: 1.3; }
+  .diag-band p { margin: 0; color: #c9cce6; line-height: 1.7; }
+  .diag-band .pic { flex: 1 1 520px; min-width: 0; background: #fff; padding: 20px; position: relative; display: block; }
+  .diag-band .pic img { width: 100%; display: block; }
+  .diag-band .tag { position: absolute; transform: translateY(-50%); background: var(--orange); color: #fff; font-size: 12px; font-weight: 600; padding: 3px 7px; border-radius: 4px; }
+  .cat-band { border: 1px solid var(--border); border-radius: 16px; padding: 32px; display: flex; gap: 32px; flex-wrap: wrap; align-items: center; }
+  .book { width: 110px; height: 148px; background: var(--navy); color: #fff; border-radius: 4px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; font-size: 11px; flex: none; }
+  .book strong { font-size: 14px; }
+  @media (max-width: 640px) { .diag-band .txt { padding: 28px 22px; } .hero { padding-block: 40px; } }
+</style>

@@ -4,13 +4,15 @@
 
 interface Opt { no: string; label: string }
 interface ClientPart {
-  no: string; line: string; lineName: string; cat: string; name: string; en: string; desc: string;
+  no: string; line: string; lineName: string; cat: string; name: string; altName: string; desc: string;
   images: string[]; options?: Opt[]; specs: [string, string][]; diagram?: number; page: number; related?: string[];
 }
-interface ClientData { parts: ClientPart[]; kakaoUrl: string; email: string; diagramUrl: string; productsUrl: string }
+type Text = Record<"mailHeader" | "mailSubject" | "mailTail" | "unit" | "remove" | "copied" | "copyFail" | "partNo" | "option" | "crumb" | "photo" | "diagramLink" | "page" | "added", string>;
+interface ClientData { lang: string; parts: ClientPart[]; kakaoUrl: string; email: string; diagramUrl: string; productsUrl: string; text: Text }
+const fill = (tpl: string, v: Record<string, string | number>) => tpl.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ""));
 interface BasketItem { no: string; name: string; qty: number }
 
-const KEY = "dy-renewal-basket";
+const KEY_BASE = "dy-renewal-basket";
 const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector(sel) as T | null;
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string, string> = {}, text = "") {
@@ -20,6 +22,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string,
   return node;
 }
 
+let KEY = KEY_BASE;
 function loadBasket(): BasketItem[] {
   try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { return []; }
 }
@@ -31,6 +34,9 @@ export function initRenewal() {
   const dataEl = document.getElementById("rn-data");
   if (!dataEl) return;
   const data: ClientData = JSON.parse(dataEl.textContent || "{}");
+  const T = data.text;
+  // 견적 바구니는 언어별로 따로 저장 (품명이 화면 언어로 남도록)
+  KEY = data.lang === "en" ? `${KEY_BASE}-en` : KEY_BASE;
   const byNo = new Map(data.parts.map((p) => [p.no, p]));
   // 옵션 번호(102, 302 …)로 들어와도 본 제품을 찾는다
   for (const p of data.parts) for (const o of p.options || []) if (!byNo.has(o.no)) byNo.set(o.no, p);
@@ -44,7 +50,7 @@ export function initRenewal() {
 
   // ---------- 견적 바구니 ----------
   function basketText() {
-    return ["[대양특장 견적 문의]", ...basket.map((b) => `${b.no} ${b.name} × ${b.qty}개`)].join("\n");
+    return [T.mailHeader, ...basket.map((b) => `${b.no} ${b.name} × ${b.qty}${T.unit}`)].join("\n");
   }
   function renderBasket() {
     const total = basket.reduce((s, b) => s + b.qty, 0);
@@ -54,22 +60,22 @@ export function initRenewal() {
     for (const b of basket) {
       const li = el("li");
       li.append(el("span", { class: "badge", "data-line": b.no[0] }, b.no), el("span", { class: "nm" }, b.name), el("span", { class: "mono" }, `× ${b.qty}`));
-      const rm = el("button", { type: "button", class: "icon-btn", "aria-label": `${b.no} 빼기` }, "✕");
+      const rm = el("button", { type: "button", class: "icon-btn", "aria-label": `${T.remove} ${b.no}` }, "✕");
       rm.addEventListener("click", () => { basket = basket.filter((x) => x.no !== b.no); saveBasket(basket); renderBasket(); });
       li.append(rm);
       list.append(li);
     }
     $("[data-basket-empty]")!.hidden = basket.length > 0;
     $("[data-basket-foot]")!.hidden = basket.length === 0;
-    const subject = encodeURIComponent("[홈페이지] 견적 문의");
-    $<HTMLAnchorElement>("[data-send-mail]")!.href = `mailto:${data.email}?subject=${subject}&body=${encodeURIComponent(basketText() + "\n\n회사명/연락처: ")}`;
+    const subject = encodeURIComponent(T.mailSubject);
+    $<HTMLAnchorElement>("[data-send-mail]")!.href = `mailto:${data.email}?subject=${subject}&body=${encodeURIComponent(basketText() + "\n\n" + T.mailTail)}`;
   }
   document.querySelectorAll("[data-basket-open]").forEach((b) => b.addEventListener("click", () => { renderBasket(); basketDlg.showModal(); }));
   $("[data-basket-close]")!.addEventListener("click", () => basketDlg.close());
   $("[data-send-kakao]")!.addEventListener("click", async () => {
     const msg = $("[data-basket-msg]")!;
-    try { await navigator.clipboard.writeText(basketText()); msg.textContent = "목록을 복사했습니다. 카카오톡 상담창에 붙여넣기 해 주세요."; }
-    catch { msg.textContent = "복사가 막혀 있어요. 아래 목록을 직접 적어 보내 주세요."; }
+    try { await navigator.clipboard.writeText(basketText()); msg.textContent = T.copied; }
+    catch { msg.textContent = T.copyFail; }
     window.open(data.kakaoUrl, "_blank", "noopener");
   });
 
@@ -93,9 +99,9 @@ export function initRenewal() {
     dlg.querySelectorAll("[data-dlg-opts] button").forEach((b) => b.setAttribute("aria-pressed", String((b as HTMLElement).dataset.no === optNo)));
     const spec = $("[data-dlg-spec]", dlg)!;
     spec.replaceChildren();
-    const rows: [string, string][] = [["부품번호", optNo]];
+    const rows: [string, string][] = [[T.partNo, optNo]];
     const opt = cur.options?.find((o) => o.no === optNo);
-    if (opt) rows.push(["옵션", opt.label]);
+    if (opt) rows.push([T.option, opt.label]);
     rows.push(...cur.specs);
     for (const [k, v] of rows) { const d = el("div"); d.append(el("dt", {}, k), el("dd", {}, v)); spec.append(d); }
   }
@@ -108,18 +114,18 @@ export function initRenewal() {
     qty = 1;
     $("[data-qty-val]", dlg)!.textContent = "1";
     $("[data-toast]", dlg)!.hidden = true;
-    $("[data-dlg-crumb]", dlg)!.textContent = `제품 › ${p.lineName} › ${p.cat}`;
+    $("[data-dlg-crumb]", dlg)!.textContent = `${T.crumb} › ${p.lineName} › ${p.cat}`;
     $("[data-dlg-badge]", dlg)!.setAttribute("data-line", p.line);
     $("[data-dlg-line]", dlg)!.textContent = p.lineName;
     $("[data-dlg-name]", dlg)!.textContent = p.name;
-    $("[data-dlg-en]", dlg)!.textContent = p.en;
+    $("[data-dlg-en]", dlg)!.textContent = p.altName;
     $("[data-dlg-desc]", dlg)!.textContent = p.desc;
     $<HTMLImageElement>("[data-dlg-img]", dlg)!.alt = p.name;
 
     const thumbs = $("[data-dlg-thumbs]", dlg)!;
     thumbs.replaceChildren();
     if (p.images.length > 1) p.images.forEach((src, i) => {
-      const b = el("button", { type: "button", "aria-label": `사진 ${i + 1}` });
+      const b = el("button", { type: "button", "aria-label": `${T.photo} ${i + 1}` });
       b.append(el("img", { src, alt: "" }));
       b.addEventListener("click", () => showImage(i));
       thumbs.append(b);
@@ -140,8 +146,8 @@ export function initRenewal() {
 
     const chips = $("[data-dlg-chips]", dlg)!;
     chips.replaceChildren();
-    if (p.diagram) chips.append(el("a", { href: `${data.diagramUrl}?d=${p.line === "3" ? "tank" : "vacuum"}&n=${p.diagram}` }, `${p.lineName} 배관도 ${p.diagram}번 위치 보기`));
-    chips.append(el("span", {}, `카탈로그 p.${p.page}`));
+    if (p.diagram) chips.append(el("a", { href: `${data.diagramUrl}?d=${p.line === "3" ? "tank" : "vacuum"}&n=${p.diagram}` }, fill(T.diagramLink, { line: p.lineName, n: p.diagram })));
+    chips.append(el("span", {}, fill(T.page, { p: p.page })));
 
     const rel = $("[data-dlg-related]", dlg)!;
     rel.replaceChildren();
@@ -172,7 +178,7 @@ export function initRenewal() {
     saveBasket(basket);
     renderBasket();
     const t = $("[data-toast]", dlg)!;
-    t.textContent = `${optNo} ${name} ${qty}개를 견적 바구니에 담았습니다.`;
+    t.textContent = fill(T.added, { no: optNo, name, qty });
     t.hidden = false;
   });
   $("[data-dlg-close]", dlg)!.addEventListener("click", () => dlg.close());
