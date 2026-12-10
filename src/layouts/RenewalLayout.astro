@@ -128,8 +128,16 @@ const clientData = {
         </span>
       </div>
       <div class="dlg-main">
-        <div class="dlg-gal">
+        <div class="dlg-gal" data-gal-mode="photo">
+          <div class="gal-tabs" role="group" aria-label={t.dlg.galLabel} data-gal-tabs hidden>
+            <button type="button" data-gal-btn="photo" aria-pressed="true">{t.dlg.tabPhoto}</button>
+            <button type="button" data-gal-btn="dwg" aria-pressed="false">{t.dlg.tabDwg} <span class="cnt" data-dwg-count></span></button>
+          </div>
           <img class="main" data-dlg-img alt="" />
+          <div class="dwg-bar" data-dwg-bar hidden>
+            <span data-dwg-label></span>
+            <a data-dwg-open target="_blank" rel="noopener">{t.dlg.openFull} ↗</a>
+          </div>
           <div class="thumbs" data-dlg-thumbs></div>
         </div>
         <div class="dlg-info">

@@ -109,6 +109,7 @@ export const ui = {
     dlg: {
       close: "닫기", options: "옵션 (부품번호)", qtyDown: "수량 줄이기", qtyUp: "수량 늘리기",
       add: "견적 바구니에 담기", ask: "카톡 문의", related: "함께 쓰는 부품·패킹",
+      galLabel: "사진과 외관도", tabPhoto: "사진", tabDwg: "외관도", openFull: "크게 보기",
     },
     bsk: {
       empty: '담은 부품이 없습니다. 제품 창에서 "견적 바구니에 담기"를 눌러 주세요.',
@@ -134,6 +135,7 @@ export const ui = {
     dlg: {
       close: "Close", options: "Options (part No.)", qtyDown: "Decrease quantity", qtyUp: "Increase quantity",
       add: "Add to quote list", ask: "Ask on KakaoTalk", related: "Used with",
+      galLabel: "Photos and drawings", tabPhoto: "Photos", tabDwg: "Drawings", openFull: "Full size",
     },
     bsk: {
       empty: 'Your quote list is empty. Open a product and press "Add to quote list".',
@@ -149,14 +151,14 @@ export const clientText = {
     mailHeader: "[대양특장 견적 문의]", mailSubject: "[홈페이지] 견적 문의", mailTail: "회사명/연락처: ",
     unit: "개", remove: "빼기", copied: "목록을 복사했습니다. 카카오톡 상담창에 붙여넣기 해 주세요.",
     copyFail: "복사가 막혀 있어요. 아래 목록을 직접 적어 보내 주세요.",
-    partNo: "부품번호", option: "옵션", crumb: "제품", photo: "사진",
+    partNo: "부품번호", option: "옵션", crumb: "제품", photo: "사진", drawing: "외관도",
     diagramLink: "{line} 배관도 {n}번 위치 보기", page: "카탈로그 p.{p}", added: "{no} {name} {qty}개를 견적 바구니에 담았습니다.",
   },
   en: {
     mailHeader: "[DAEYANG quote request]", mailSubject: "[Website] Quote request", mailTail: "Company / contact: ",
     unit: " pcs", remove: "Remove", copied: "List copied. Paste it into the KakaoTalk chat.",
     copyFail: "Copy was blocked. Please type the list below into your message.",
-    partNo: "Part No.", option: "Option", crumb: "Products", photo: "Photo",
+    partNo: "Part No.", option: "Option", crumb: "Products", photo: "Photo", drawing: "Drawing",
     diagramLink: "See position {n} on the {line} diagram", page: "Catalog p.{p}", added: "Added {qty} × {no} {name} to your quote list.",
   },
 };

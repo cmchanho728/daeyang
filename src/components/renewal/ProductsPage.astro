@@ -14,7 +14,7 @@ const t = {
     lead: "부품을 누르면 사양과 옵션을 보고 견적 바구니에 담을 수 있습니다.",
     searchLabel: "부품 검색", searchPh: "품명 또는 부품번호",
     all: "전체", allCats: "모든 품목", lineGroup: "차량 종류", catGroup: "품목",
-    options: (n: number) => `옵션 ${n}`, result: "{n}개 품목",
+    options: (n: number) => `옵션 ${n}`, dwg: "외관도", result: "{n}개 품목",
     empty: "찾는 부품이 없습니다. 카카오톡이나 전화로 문의해 주세요.",
   },
   en: {
@@ -22,7 +22,7 @@ const t = {
     lead: "Tap a part to see its specs and options and add it to your quote list.",
     searchLabel: "Search parts", searchPh: "Part name or number",
     all: "All", allCats: "All types", lineGroup: "Truck type", catGroup: "Product type",
-    options: (n: number) => `${n} options`, result: "{n} items",
+    options: (n: number) => `${n} options`, dwg: "Drawing", result: "{n} items",
     empty: "No matching parts. Please contact us by KakaoTalk, phone or email.",
   },
 }[lang];
@@ -80,6 +80,7 @@ const cats = [...new Set(items.map((i) => i.loc.cat))].map((c) => ({
             <img src={p.images[p.images.length - 1]} alt="" loading="lazy" />
             <span class="badge" data-line={p.line}>{p.no}</span>
             {p.options && p.options.length > 1 && <span class="opt">{t.options(p.options.length)}</span>}
+            {!!p.drawings?.length && <span class="dwg-tag">{t.dwg}</span>}
           </span>
           <span class="body"><span class="nm">{loc.name}</span><span class="sub">{loc.lineName} · {loc.cat}</span></span>
         </button>
