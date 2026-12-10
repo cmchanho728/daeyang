@@ -106,7 +106,7 @@ const techGroups = [
 ];
 
 const groups = (["1", "3"] as const).map((l) => ({
-  key: l, code: lines[l].code, color: lines[l].color, en: lineNames.en[l],
+  key: l, color: lines[l].color, en: lineNames.en[l],
   name: t.group(L[l]), count: parts.filter((p) => p.line === l).length,
 }));
 ---
@@ -172,13 +172,11 @@ const groups = (["1", "3"] as const).map((l) => ({
     <div class="groups">
       {groups.map((g) => (
         <a class="group" href={`${r}products/?line=${g.key}`} style={`--c:${g.color}`}>
-          <span class="mono code">{g.code}</span>
           <span><strong>{g.name}</strong><span class="sub">{t.groupSub(g.en, g.count)}</span></span>
           <span class="arr" aria-hidden="true">→</span>
         </a>
       ))}
       <a class="group" href={`${r}diagram/`} style="--c:var(--muted)">
-        <span class="mono code" style="font-size:22px">{lang === "en" ? "DWG" : "도면"}</span>
         <span><strong>{t.diagram[0]}</strong><span class="sub">{t.diagram[1]}</span></span>
         <span class="arr" aria-hidden="true">→</span>
       </a>
@@ -269,7 +267,6 @@ const groups = (["1", "3"] as const).map((l) => ({
   .groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
   .group { display: flex; align-items: center; gap: 18px; border: 1px solid var(--border); border-left: 6px solid var(--c); border-radius: 10px; padding: 18px 20px; color: var(--ink) !important; }
   .group:hover { box-shadow: 0 6px 18px rgba(29, 35, 102, 0.12); }
-  .group .code { font-size: 28px; font-weight: 600; color: var(--c); width: 64px; }
   .group strong { display: block; font-size: 17px; }
   .group .sub { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
   .group .arr { margin-left: auto; color: var(--muted); font-size: 18px; }
