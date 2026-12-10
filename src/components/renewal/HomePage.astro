@@ -121,7 +121,6 @@ const teaser = vacuumDiagram
     <div class="lines">
       {lineCards.map((c) => (
         <a class="line-card" href={`${r}products/?line=${c.line}`} style={`--c:${lines[c.line].color}`}>
-          <span class="mono code">{lines[c.line].code}</span>
           <strong>{c.title}</strong>
           <span class="d">{c.desc}</span>
           <img src={c.img} alt="" />
@@ -193,8 +192,7 @@ const teaser = vacuumDiagram
   .lines { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
   .line-card { border: 1px solid var(--border); border-top: 8px solid var(--c); border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 10px; color: var(--ink) !important; }
   .line-card:hover { box-shadow: 0 6px 18px rgba(29, 35, 102, 0.12); }
-  .line-card .code { font-size: 38px; font-weight: 600; color: var(--c); }
-  .line-card strong { font-size: 21px; }
+  .line-card strong { font-size: 24px; line-height: 1.3; }
   .line-card .d { color: var(--muted); font-size: 15px; line-height: 1.6; min-height: 72px; }
   .line-card img, .line-card .ph-empty { height: 150px; width: 100%; object-fit: contain; background: var(--photo-bg); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 14px; }
   .line-card .more { font-weight: 600; color: var(--navy); }
