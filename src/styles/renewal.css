@@ -16,7 +16,7 @@
 }
 
 * { box-sizing: border-box; }
-body.rn { margin: 0; font-family: var(--sans); color: var(--ink); background: #fff; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+body.rn { word-break: keep-all; overflow-wrap: anywhere; margin: 0; font-family: var(--sans); color: var(--ink); background: #fff; line-height: 1.5; -webkit-font-smoothing: antialiased; }
 .rn a { color: var(--navy); text-decoration: none; }
 .rn a:hover { color: var(--orange); }
 .rn button { font-family: inherit; cursor: pointer; }

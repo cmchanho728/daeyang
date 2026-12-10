@@ -16,9 +16,9 @@ const t = {
   ko: {
     title: "메인",
     eyebrow: "분뇨차 · 오수차 · 유조차 부품 전문 제조",
-    h1: ["카탈로그 번호로 찾고,", "바로 견적 받으세요"],
-    lead: "카탈로그에 적힌 부품번호를 그대로 입력하면 사양과 사진이 바로 열립니다. 필요한 부품을 견적 바구니에 담아 한 번에 문의하세요.",
-    searchLabel: "부품번호 또는 품명", searchPh: "예) 101, 사방밸브, 기어펌프", search: "검색", quick: "자주 찾는 번호",
+    h1: ["분뇨차·유조차 부품,", "검색하고 견적 요청하세요"],
+    lead: "진공펌프·기어펌프·밸브·맨홀부터 패킹까지, 필요한 부품을 검색해 사양과 사진을 확인하세요. 견적 바구니에 담아 한 번에 견적을 요청할 수 있습니다.",
+    searchLabel: "부품 검색", searchPh: "예) 진공펌프, 사방밸브, 기어펌프", search: "검색", quick: "자주 찾는 부품",
     heroSub: "2대 달던 자리를 1대로 · 400–500 rpm", more: "자세히",
     linesH: "어떤 차량의 부품을 찾으세요?", linesSub: "번호 앞자리가 차량 종류입니다. 카탈로그 옆면 색과 같습니다.",
     lineTitle: (l: string, name: string) => (l === "5" ? name : `${name} 부품`),
@@ -41,9 +41,9 @@ const t = {
   en: {
     title: "Home",
     eyebrow: "Parts for septic, sewage and fuel tanker trucks",
-    h1: ["Find parts by catalog number,", "get a quote fast"],
-    lead: "Type the part number from our catalog to open its specs and photos. Add what you need to your quote list and send one request.",
-    searchLabel: "Part number or name", searchPh: "e.g. 101, four-way valve, gear pump", search: "Search", quick: "Popular",
+    h1: ["Vacuum truck & tanker parts.", "Search and request a quote."],
+    lead: "From vacuum pumps, gear pumps, valves and manholes to gaskets, search for the parts you need and check specs and photos. Add them to your quote list and request a quote in one go.",
+    searchLabel: "Search parts", searchPh: "e.g. vacuum pump, four-way valve, gear pump", search: "Search", quick: "Popular parts",
     heroSub: "Replaces two pumps with one · 400–500 rpm", more: "Details",
     linesH: "Which truck are you working on?", linesSub: "The first digit of a part number tells you the truck type. It matches the color tab in our catalog.",
     lineTitle: (l: string, name: string) => (l === "5" ? name : `${name} Parts`),
@@ -179,6 +179,7 @@ const teaser = vacuumDiagram
   .hero { display: flex; gap: 40px; flex-wrap: wrap; align-items: center; padding-block: 64px; }
   .eyebrow { margin: 0 0 14px; font-size: 14px; font-weight: 600; color: var(--orange); }
   h1 { margin: 0; font-size: clamp(34px, 5vw, 52px); line-height: 1.2; letter-spacing: -0.02em; }
+  h1:lang(en) { font-size: clamp(30px, 4vw, 44px); }
   .lead { margin: 18px 0 28px; font-size: 18px; line-height: 1.6; color: #454a58; }
   .lbl { display: block; font-size: 13px; font-weight: 600; margin-bottom: 8px; }
   .search { display: flex; background: #fff; border: 2px solid var(--navy); border-radius: 8px; overflow: hidden; max-width: 560px; }
