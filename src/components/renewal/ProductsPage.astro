@@ -55,7 +55,7 @@ const cats = [...new Set(items.map((i) => i.loc.cat))].map((c) => ({
       <div class="tabs" role="group" aria-label={t.lineGroup}>
         {tabs.map((tb) => (
           <button type="button" data-line-tab={tb.id} aria-pressed={tb.id === "all" ? "true" : "false"}>
-            {tb.code && <span class="mono">{tb.code}</span>} {tb.label}
+            {tb.label}{tb.code && <span class="mono code"> ({tb.code})</span>}
           </button>
         ))}
       </div>
@@ -133,6 +133,7 @@ const cats = [...new Set(items.map((i) => i.loc.cat))].map((c) => ({
   .tabs, .cats { display: flex; gap: 8px; flex-wrap: wrap; }
   .tabs button { border: 1px solid #d5d8e0; background: #fff; color: var(--ink); padding: 10px 18px; border-radius: 24px; font-size: 15px; font-weight: 600; min-height: 44px; }
   .tabs button[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .tabs .code { font-size: 13px; font-weight: 500; opacity: .7; }
   .cats button { border: 0; background: var(--bg-soft); color: var(--text); padding: 6px 12px; border-radius: 6px; font-size: 13px; min-height: 34px; }
   .cats button[hidden] { display: none; }
   .cats button[aria-pressed="true"] { background: #e4e6f2; color: var(--navy); font-weight: 600; }
