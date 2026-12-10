@@ -37,6 +37,12 @@ const t = {
       ["2006.05", `${c.formerName} 확장 이전`],
       ["2000.01", `${c.formerName} 설립`],
     ],
+    toc: { greet: "인사말", hist: "회사연혁", tech: "기술현황", make: "만드는 제품" },
+    techH: "기술현황", techEn: "Patents & Certifications",
+    techLead: "메인맨홀 특허 2건과 밸브 기술 인증 5건을 보유하고 있습니다. 이미지를 누르면 크게 볼 수 있습니다.",
+    patentH: "특허", certH: "기술 인증", related: "관련 제품", enlarge: "크게 보기",
+    patents: ["버큠 로리의 메인 맨홀", "버큠 로리용 메인 맨홀"],
+    certs: ["분뇨차 이방밸브", "유조차 이방밸브", "분뇨차 안전밸브", "유조차 에어벤트", "유조차 바이패스밸브"],
     makeH: "만드는 제품",
     group: (name: string) => `${name} 부품`,
     groupSub: (en: string, n: number) => `${en} · ${n}개 품목`,
@@ -65,6 +71,13 @@ const t = {
       ["2006.05", `${c.formerName} moved to a larger factory`],
       ["2000.01", `${c.formerName} founded`],
     ],
+    toc: { greet: "Greetings", hist: "History", tech: "Patents & certifications", make: "What we make" },
+    techH: "Patents & Certifications", techEn: "",
+    techLead: "We hold two patents for our main manhole and five technical certifications for our valves. Tap an image to enlarge it.",
+    patentH: "Patents", certH: "Technical certifications", related: "Related product", enlarge: "Enlarge",
+    // 특허 제목은 한글 등록명을 옮긴 것이다(공식 영문 명칭 아님)
+    patents: ["Main manhole for a vacuum lorry", "Main manhole for vacuum lorries"],
+    certs: ["Two-way valve (vacuum truck)", "Two-way valve (fuel tanker)", "Safety valve (vacuum truck)", "Air vent (fuel tanker)", "Bypass valve (fuel tanker)"],
     makeH: "What we make",
     group: (name: string) => `${name} Parts`,
     groupSub: (_en: string, n: number) => `${n} items`,
@@ -74,8 +87,26 @@ const t = {
   },
 }[lang];
 
+// 기술현황: 이미지는 기존 /business/ 페이지 원본, 목록에는 가벼운 미리보기(webp)를 쓴다
+const techImg = (file: string) => ({ full: `${base}business/${file}.jpg`, thumb: `${base}renewal/tech/${file}.webp` });
+const patents = [
+  { file: "patent1", no: "125" },
+  { file: "patent2", no: "125" },
+].map((x, i) => ({ ...x, ...techImg(x.file), title: `${i + 1}. ${t.patents[i]}` }));
+const certs = [
+  { file: "vc-2way-valve", no: "130" },
+  { file: "tl-2way-valve", no: "320" },
+  { file: "vc-safety-valve", no: "155" },
+  { file: "tl-safety-valve", no: "" },
+  { file: "tl-bypass-valve", no: "" },
+].map((x, i) => ({ ...x, ...techImg(x.file), title: `${i + 1}. ${t.certs[i]}` }));
+const techGroups = [
+  { id: "patent", h: t.patentH, items: patents },
+  { id: "cert", h: t.certH, items: certs },
+];
+
 const groups = (["1", "3"] as const).map((l) => ({
-  key: l, code: lines[l].code, color: lines[l].color, en: lines[l].en,
+  key: l, code: lines[l].code, color: lines[l].color, en: lineNames.en[l],
   name: t.group(L[l]), count: parts.filter((p) => p.line === l).length,
 }));
 ---
@@ -92,7 +123,11 @@ const groups = (["1", "3"] as const).map((l) => ({
     </div>
   </section>
 
-  <section class="wrap sec">
+  <nav class="wrap toc" aria-label={t.title}>
+    <a href="#greet">{t.toc.greet}</a><a href="#history">{t.toc.hist}</a><a href="#tech">{t.toc.tech}</a><a href="#make">{t.toc.make}</a>
+  </nav>
+
+  <section class="wrap sec" id="greet">
     <h2 class="h2">{t.greetH} {t.greetEn && <span class="en-t">{t.greetEn}</span>}</h2>
     <div class="greet">
       <div>{t.greet.map((p) => <p>{p}</p>)}</div>
@@ -100,7 +135,7 @@ const groups = (["1", "3"] as const).map((l) => ({
     </div>
   </section>
 
-  <section class="wrap sec">
+  <section class="wrap sec" id="history">
     <h2 class="h2">{t.histH} {t.histEn && <span class="en-t">{t.histEn}</span>}</h2>
     <ol class="timeline">
       {t.history.map(([date, desc]) => (
@@ -109,7 +144,30 @@ const groups = (["1", "3"] as const).map((l) => ({
     </ol>
   </section>
 
-  <section class="wrap sec">
+  <section class="wrap sec" id="tech">
+    <h2 class="h2">{t.techH} {t.techEn && <span class="en-t">{t.techEn}</span>}</h2>
+    <p class="tech-lead">{t.techLead}</p>
+    {techGroups.map((g) => (
+      <div class="tech-group">
+        <h3 class="h3">{g.h} <span class="mono cnt">{g.items.length}</span></h3>
+        <div class="tech-grid">
+          {g.items.map((it) => (
+            <figure class="tech-card">
+              <button type="button" class="tech-img" data-zoom={it.full} data-zoom-caption={it.title} aria-label={`${it.title} ${t.enlarge}`}>
+                <img src={it.thumb} alt={it.title} loading="lazy" width="436" height="600" />
+              </button>
+              <figcaption>
+                <span class="tt">{it.title}</span>
+                {it.no && <button type="button" class="rel" data-open-part={it.no}>{t.related} <span class="badge" data-line={it.no[0]}>{it.no}</span></button>}
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    ))}
+  </section>
+
+  <section class="wrap sec" id="make">
     <h2 class="h2">{t.makeH}</h2>
     <div class="groups">
       {groups.map((g) => (
@@ -140,7 +198,33 @@ const groups = (["1", "3"] as const).map((l) => ({
       </div>
     </div>
   </section>
+  <dialog class="zoom" data-zoom-dlg aria-label={t.enlarge}>
+    <button type="button" class="icon-btn zoom-close" data-zoom-close aria-label={lang === "en" ? "Close" : "닫기"}>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15171F" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+    </button>
+    <img data-zoom-img alt="" />
+    <p data-zoom-cap></p>
+  </dialog>
 </RenewalLayout>
+
+<script>
+  // 특허·인증서 크게 보기
+  const dlg = document.querySelector<HTMLDialogElement>("[data-zoom-dlg]");
+  const img = document.querySelector<HTMLImageElement>("[data-zoom-img]");
+  const cap = document.querySelector<HTMLElement>("[data-zoom-cap]");
+  if (dlg && img && cap) {
+    document.querySelectorAll<HTMLElement>("[data-zoom]").forEach((b) =>
+      b.addEventListener("click", () => {
+        img.src = b.dataset.zoom || "";
+        img.alt = b.dataset.zoomCaption || "";
+        cap.textContent = b.dataset.zoomCaption || "";
+        dlg.showModal();
+      }),
+    );
+    document.querySelector("[data-zoom-close]")?.addEventListener("click", () => dlg.close());
+    dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+  }
+</script>
 
 <style>
   .intro { display: flex; gap: 40px; align-items: center; flex-wrap: wrap; padding-block: 56px; }
@@ -149,7 +233,28 @@ const groups = (["1", "3"] as const).map((l) => ({
   h1 { margin: 0; font-size: clamp(30px, 4.2vw, 44px); line-height: 1.25; letter-spacing: -0.02em; }
   .lead { margin: 18px 0 0; font-size: 17px; line-height: 1.7; color: #454a58; max-width: 620px; }
   .intro-img { flex: 0 1 300px; width: 300px; max-width: 100%; border-radius: 12px; border: 1px solid var(--border); background: #fff; }
-  .sec { padding-top: 56px; }
+  .sec { padding-top: 56px; scroll-margin-top: 90px; }
+  .toc { display: flex; gap: 8px; flex-wrap: wrap; padding-top: 24px; }
+  .toc a { background: var(--bg-soft); color: var(--text) !important; border-radius: 20px; padding: 8px 14px; font-size: 14px; font-weight: 500; }
+  .toc a:hover { background: #e4e6f2; color: var(--navy) !important; }
+  .tech-lead { margin: -6px 0 22px; color: var(--muted); line-height: 1.7; }
+  .tech-group + .tech-group { margin-top: 28px; }
+  .h3 { margin: 0 0 12px; font-size: 18px; display: flex; align-items: center; gap: 8px; }
+  .cnt { font-size: 13px; color: var(--muted); font-weight: 500; }
+  .tech-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 16px; }
+  .tech-card { margin: 0; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: #fff; display: flex; flex-direction: column; }
+  .tech-img { border: 0; padding: 12px; background: var(--bg-soft); display: block; width: 100%; }
+  .tech-img img { width: 100%; height: auto; aspect-ratio: 436 / 600; object-fit: contain; display: block; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08); }
+  .tech-img:hover img, .tech-img:focus-visible img { box-shadow: 0 4px 14px rgba(29, 35, 102, 0.2); }
+  .tech-card figcaption { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+  .tech-card .tt { font-weight: 600; font-size: 15px; line-height: 1.4; }
+  .rel { border: 1px solid var(--border); background: #fff; border-radius: 6px; padding: 4px 8px; font-size: 13px; color: var(--text); display: inline-flex; gap: 6px; align-items: center; min-height: 32px; }
+  .rel:hover { border-color: var(--navy); }
+  dialog.zoom { border: 0; border-radius: 12px; padding: 16px; max-width: min(760px, calc(100vw - 24px)); max-height: calc(100vh - 24px); position: relative; }
+  dialog.zoom::backdrop { background: rgba(21, 23, 31, 0.7); }
+  dialog.zoom img { display: block; max-width: 100%; max-height: calc(100vh - 120px); margin: 0 auto; }
+  dialog.zoom p { margin: 10px 0 0; text-align: center; font-weight: 600; }
+  .zoom-close { position: absolute; top: 10px; right: 10px; }
   .h2 { margin: 0 0 18px; font-size: 26px; display: flex; align-items: baseline; gap: 10px; }
   .en-t { font-size: 15px; font-weight: 500; color: var(--muted); }
   .greet { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px 40px; }

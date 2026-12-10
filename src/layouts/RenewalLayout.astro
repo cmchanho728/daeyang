@@ -21,7 +21,7 @@ const desc = description ?? t.defaultDescription;
 // 한글은 기존 사이트처럼 "(구 대양상사)"를 탭 제목에 남긴다 (검색어 보존)
 const fullTitle = `${title} | ${t.titleSuffix}`;
 const r = rootOf(lang);
-const nav = (["products", "diagram", "about", "location"] as const).map((id) => ({ id, label: t.nav[id], href: `${r}${id}/` }));
+const nav = (["about", "products", "diagram", "location"] as const).map((id) => ({ id, label: t.nav[id], href: `${r}${id}/` }));
 
 // 같은 화면의 다른 언어 주소
 const koRoot = rootOf("ko");
