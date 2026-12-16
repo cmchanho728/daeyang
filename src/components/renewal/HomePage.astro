@@ -15,11 +15,12 @@ const loc = (no: string) => localizePart(parts.find((p) => p.no === no)!, lang);
 const t = {
   ko: {
     title: "메인",
-    eyebrow: "분뇨차 · 오수차 · 유조차 부품 전문 제조",
-    h1: ["분뇨차·유조차 부품,", "검색하고 견적 요청하세요"],
-    lead: "진공펌프·기어펌프·밸브·맨홀부터 패킹까지, 필요한 부품을 검색해 사양과 사진을 확인하세요. 견적 바구니에 담아 한 번에 견적을 요청할 수 있습니다.",
-    searchLabel: "부품 검색", searchPh: "예) 진공펌프, 사방밸브, 기어펌프", search: "검색", quick: "자주 찾는 부품",
-    heroSub: "2대 달던 자리를 1대로 · 400–500 rpm", more: "자세히",
+    eyebrow: "SINCE 2000",
+    h1: ["분뇨차·유조차용", "펌프와 밸브를 만듭니다."],
+    lead: ["2000년부터 이어온 대양특장의 기술력으로", "특장차에 필요한 부품을 직접 생산하고 공급합니다."],
+    searchLabel: "부품 검색", searchPh: "부품명 또는 품번을 입력하세요", search: "검색",
+    diagAsk: "부품 이름을 모르세요?", diagGo: "배관도로 찾기",
+    more: "자세히",
     linesH: "어떤 차량의 부품을 찾으세요?", linesSub: "번호 앞자리가 차량 종류입니다. 카탈로그 옆면 색과 같습니다.",
     lineTitle: (l: string, name: string) => (l === "5" ? name : `${name} 부품`),
     lineDesc: {
@@ -40,11 +41,12 @@ const t = {
   },
   en: {
     title: "Home",
-    eyebrow: "Parts for septic, sewage and fuel tanker trucks",
-    h1: ["Vacuum truck & tanker parts.", "Search and request a quote."],
-    lead: "From vacuum pumps, gear pumps, valves and manholes to gaskets, search for the parts you need and check specs and photos. Add them to your quote list and request a quote in one go.",
-    searchLabel: "Search parts", searchPh: "e.g. vacuum pump, four-way valve, gear pump", search: "Search", quick: "Popular parts",
-    heroSub: "Replaces two pumps with one · 400–500 rpm", more: "Details",
+    eyebrow: "SINCE 2000",
+    h1: ["Pumps and valves for", "vacuum trucks and fuel tankers."],
+    lead: ["Built on Daeyang's know-how since 2000,", "we make and supply the parts special-purpose trucks need."],
+    searchLabel: "Search parts", searchPh: "Part name or part number", search: "Search",
+    diagAsk: "Don't know the part name?", diagGo: "Find it on the diagram",
+    more: "Details",
     linesH: "Which truck are you working on?", linesSub: "The first digit of a part number tells you the truck type. It matches the color tab in our catalog.",
     lineTitle: (l: string, name: string) => (l === "5" ? name : `${name} Parts`),
     lineDesc: {
@@ -66,8 +68,6 @@ const t = {
 }[lang];
 
 const popular = parts.filter((p) => p.popular).map((p) => localizePart(p, lang));
-const quick = ["101", "301", "121"].map(loc);
-const hero = loc("101");
 const lineCards = (["1", "3", "5"] as const).map((line) => ({
   line,
   title: t.lineTitle(line, L[line]),
@@ -81,37 +81,22 @@ const teaser = vacuumDiagram
 ---
 
 <RenewalLayout lang={lang} title={t.title} current="home">
-  <section style="background:var(--bg-soft)">
-    <div class="wrap hero">
-      <div style="flex:1 1 480px;min-width:0">
-        <p class="eyebrow">{t.eyebrow}</p>
-        <h1>{t.h1[0]}<br />{t.h1[1]}</h1>
-        <p class="lead">{t.lead}</p>
-        <form action={`${r}products/`} method="get" role="search">
-          <label for="q" class="lbl">{t.searchLabel}</label>
-          <div class="search">
-            <input id="q" name="q" placeholder={t.searchPh} autocomplete="off" />
-            <button class="btn btn-primary" type="submit" style="border-radius:0">{t.search}</button>
-          </div>
-        </form>
-        <div class="quick">
-          <span style="color:var(--muted)">{t.quick}</span>
-          {quick.map((p) => (
-            <button type="button" data-open-part={p.no}><span class="mono" style={`color:${lines[p.line].color};font-weight:600`}>{p.no}</span> {p.name}</button>
-          ))}
-        </div>
-      </div>
-      <div class="hero-card">
-        <img src={`${img}parts/101-a.jpg`} alt={hero.name} />
-        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:10px">
-          <div>
-            <span class="badge" data-line="1">101</span>
-            <div style="font-size:20px;font-weight:700;margin-top:8px">{hero.name}</div>
-            <div style="font-size:14px;color:var(--muted);margin-top:4px">{t.heroSub}</div>
-          </div>
-          <button class="btn btn-line" type="button" data-open-part="101">{t.more}</button>
-        </div>
-      </div>
+  <section class="hero" style={`--hero:url(${img}hero-bg.webp);--hero-s:url(${img}hero-bg-1200.webp)`}>
+    <div class="wrap hero-in">
+      <p class="eyebrow">{t.eyebrow}</p>
+      <h1>{t.h1[0]}<br />{t.h1[1]}</h1>
+      <p class="lead">{t.lead[0]}<br />{t.lead[1]}</p>
+      <form action={`${r}products/`} method="get" role="search" class="search">
+        <label for="q" class="sr-only">{t.searchLabel}</label>
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input id="q" name="q" type="search" placeholder={t.searchPh} autocomplete="off" />
+        <button type="submit">{t.search}</button>
+      </form>
+      <p class="diag-link">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 20v-6a7 7 0 0 1 14 0v6M9 20v-5h6v5M12 7V4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>{t.diagAsk}</span>
+        <a href={`${r}diagram/`}>{t.diagGo} <span aria-hidden="true">→</span></a>
+      </p>
     </div>
   </section>
 
@@ -175,18 +160,34 @@ const teaser = vacuumDiagram
 </RenewalLayout>
 
 <style>
-  .hero { display: flex; gap: 40px; flex-wrap: wrap; align-items: center; padding-block: 64px; }
-  .eyebrow { margin: 0 0 14px; font-size: 14px; font-weight: 600; color: var(--orange); }
-  h1 { margin: 0; font-size: clamp(34px, 5vw, 52px); line-height: 1.2; letter-spacing: -0.02em; }
-  h1:lang(en) { font-size: clamp(30px, 4vw, 44px); }
-  .lead { margin: 18px 0 28px; font-size: 18px; line-height: 1.6; color: #454a58; }
-  .lbl { display: block; font-size: 13px; font-weight: 600; margin-bottom: 8px; }
-  .search { display: flex; background: #fff; border: 2px solid var(--navy); border-radius: 8px; overflow: hidden; max-width: 560px; }
-  .search input { flex: 1; border: 0; padding: 14px 16px; font-size: 17px; font-family: inherit; min-width: 0; outline: none; }
-  .quick { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; font-size: 14px; align-items: center; }
-  .quick button { background: #fff; border: 1px solid #d5d8e0; border-radius: 20px; padding: 8px 12px; min-height: 40px; font-size: 14px; }
-  .hero-card { flex: 1 1 420px; min-width: 0; background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 22px; }
-  .hero-card img { width: 100%; aspect-ratio: 16 / 9; object-fit: contain; display: block; }
+  .hero { background: linear-gradient(90deg, rgba(3,16,32,.8) 0%, rgba(3,16,32,.5) 38%, rgba(3,16,32,0) 62%), var(--hero) right center / cover no-repeat, #031020; color: #fff; }
+  .hero h1, .hero .lead, .hero .diag-link { text-shadow: 0 2px 12px rgba(3,16,32,.55); }
+  .hero-in { min-height: clamp(560px, 42vw, 760px); display: flex; flex-direction: column; justify-content: center; padding-block: 72px; }
+  .eyebrow { display: flex; align-items: center; gap: 20px; margin: 0 0 22px; font-size: 15px; font-weight: 600; letter-spacing: 0.22em; color: #fff; }
+  .eyebrow::before { content: ""; width: 64px; height: 3px; background: var(--orange); }
+  h1 { margin: 0; font-size: clamp(36px, 4.6vw, 64px); line-height: 1.25; letter-spacing: -0.03em; font-weight: 700; }
+  h1:lang(en) { font-size: clamp(30px, 3.3vw, 48px); }
+  .lead { margin: 26px 0 34px; font-size: clamp(16px, 1.5vw, 20px); line-height: 1.75; color: #dfe3ec; }
+  .search { display: flex; align-items: center; background: #fff; border-radius: 4px; overflow: hidden; width: 100%; max-width: 640px; }
+  .search .ico { width: 24px; height: 24px; flex: none; margin-left: 22px; color: #1b2230; }
+  .search input { flex: 1; border: 0; padding: 22px 16px; font-size: 18px; font-family: inherit; min-width: 0; outline: none; color: var(--ink); background: transparent; }
+  .search input::-webkit-search-cancel-button { display: none; }
+  .search button { align-self: stretch; border: 0; background: var(--orange); color: #fff; font-size: 19px; font-weight: 700; font-family: inherit; padding: 0 38px; cursor: pointer; }
+  .search button:hover { background: #ad4c08; }
+  .search:focus-within { outline: 3px solid #f0a35e; outline-offset: 2px; }
+  .diag-link { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin: 26px 0 0; font-size: 17px; color: #dfe3ec; }
+  .diag-link svg { width: 26px; height: 26px; flex: none; }
+  :global(.rn) .diag-link a { color: #fff; font-weight: 700; }
+  :global(.rn) .diag-link a:hover { text-decoration: underline; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 1200px) { .hero { background: linear-gradient(90deg, rgba(3,16,32,.92) 0%, rgba(3,16,32,.75) 45%, rgba(3,16,32,.15) 80%), var(--hero-s) 72% center / cover no-repeat, #031020; } }
+  @media (max-width: 760px) {
+    .hero { background: linear-gradient(180deg, rgba(3,16,32,.9) 0%, rgba(3,16,32,.8) 55%, rgba(3,16,32,.45) 100%), var(--hero-s) 78% center / cover no-repeat, #031020; }
+    .hero-in { min-height: 0; padding-block: 56px 64px; }
+    .eyebrow { font-size: 13px; gap: 14px; } .eyebrow::before { width: 40px; }
+    .search input { padding: 18px 12px; font-size: 16px; } .search .ico { margin-left: 14px; } .search button { padding: 0 22px; font-size: 17px; }
+    .diag-link { font-size: 15px; }
+  }
   .h2 { margin: 0 0 6px; font-size: 30px; }
   .sub { margin: 0 0 28px; color: var(--muted); }
   .lines { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
@@ -206,5 +207,5 @@ const teaser = vacuumDiagram
   .cat-band { border: 1px solid var(--border); border-radius: 16px; padding: 32px; display: flex; gap: 32px; flex-wrap: wrap; align-items: center; }
   .book { width: 110px; height: 148px; background: var(--navy); color: #fff; border-radius: 4px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; font-size: 11px; flex: none; }
   .book strong { font-size: 14px; }
-  @media (max-width: 640px) { .diag-band .txt { padding: 28px 22px; } .hero { padding-block: 40px; } }
+  @media (max-width: 640px) { .diag-band .txt { padding: 28px 22px; } }
 </style>
