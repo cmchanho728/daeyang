@@ -4,9 +4,10 @@
 
 interface Opt { no: string; label: string }
 interface Dwg { src: string; label?: string; opt?: string }
+type ImgInfo = Omit<Dwg, "src">;
 interface ClientPart {
   no: string; line: string; lineName: string; cat: string; name: string; altName: string; desc: string;
-  images: string[]; drawings?: Dwg[]; options?: Opt[]; specs: [string, string][]; diagram?: number; page: number; related?: string[];
+  images: string[]; imageInfo?: ImgInfo[]; drawings?: Dwg[]; options?: Opt[]; specs: [string, string][]; diagram?: number; page: number; related?: string[];
 }
 type Text = Record<"mailHeader" | "mailSubject" | "mailTail" | "unit" | "remove" | "copied" | "copyFail" | "partNo" | "option" | "crumb" | "photo" | "drawing" | "diagramLink" | "page" | "added", string>;
 interface ClientData { lang: string; parts: ClientPart[]; kakaoUrl: string; email: string; diagramUrl: string; productsUrl: string; text: Text }
@@ -91,7 +92,8 @@ export function initRenewal() {
     history.replaceState(null, "", u);
   }
 
-  const dwgName = (d: Dwg) => {
+  const dwgName = (d?: ImgInfo) => {
+    if (!d) return "";
     if (d.label) return d.label;
     const o = d.opt ? cur?.options?.find((x) => x.no === d.opt) : undefined;
     return o ? `${o.no} ${o.label}` : "";
@@ -116,7 +118,8 @@ export function initRenewal() {
     } else {
       photoIdx = i;
       main.src = cur.images[i];
-      main.alt = cur.name;
+      const info = dwgName(cur.imageInfo?.[i]);
+      main.alt = info ? `${cur.name} · ${info}` : cur.name;
       bar.hidden = true;
     }
     dlg.querySelectorAll("[data-dlg-thumbs] button").forEach((b, j) => b.setAttribute("aria-pressed", String(i === j)));
@@ -130,14 +133,14 @@ export function initRenewal() {
     const dwg = galMode === "dwg";
     const list = dwg ? (cur.drawings || []).map((d) => d.src) : cur.images;
     if (list.length > 1) list.forEach((src, i) => {
-      const name = dwg ? dwgName(cur!.drawings![i]) : "";
-      const b = el("button", { type: "button", "aria-label": dwg ? `${T.drawing} ${name || i + 1}` : `${T.photo} ${i + 1}` });
+      const name = dwgName(dwg ? cur!.drawings![i] : cur!.imageInfo?.[i]);
+      const b = el("button", { type: "button", "aria-label": `${dwg ? T.drawing : T.photo} ${name || i + 1}` });
       b.append(el("img", { src, alt: "" }));
       if (name) b.append(el("span", { class: "tl" }, name));
       b.addEventListener("click", () => showImage(i));
       thumbs.append(b);
     });
-    thumbs.classList.toggle("dwg", dwg);
+    thumbs.classList.toggle("labeled", dwg || !!cur.imageInfo);
   }
 
   function setGalMode(m: "photo" | "dwg") {
@@ -147,15 +150,18 @@ export function initRenewal() {
   }
   dlg.querySelectorAll<HTMLElement>("[data-gal-btn]").forEach((b) => b.addEventListener("click", () => setGalMode(b.dataset.galBtn as "photo" | "dwg")));
 
-  /** 옵션 번호에 딸린 외관도가 있으면 그 도면을 고른다 */
-  function syncDwgToOption() {
-    const ds = cur?.drawings || [];
-    let i = ds.findIndex((d) => d.opt === optNo);
-    // 그 옵션 전용 도면이 없으면 공통 도면(옵션 지정 없는 것)으로
-    if (i < 0 && ds.some((d) => d.opt)) i = ds.findIndex((d) => !d.opt);
-    if (i < 0) return;
-    dwgIdx = i;
-    if (galMode === "dwg") showImage(i);
+  /** 옵션 번호에 딸린 사진·외관도가 있으면 그것을 고른다 */
+  function syncGalleryToOption() {
+    const pick = (list: ImgInfo[] = []) => {
+      const i = list.findIndex((d) => d.opt === optNo);
+      // 그 옵션 전용이 없으면 공통(옵션 지정 없는 것)으로
+      return i < 0 && list.some((d) => d.opt) ? list.findIndex((d) => !d.opt) : i;
+    };
+    const di = pick(cur?.drawings);
+    const pi = pick(cur?.imageInfo);
+    if (di >= 0) dwgIdx = di;
+    if (pi >= 0) photoIdx = pi;
+    if (galMode === "dwg" ? di >= 0 : pi >= 0) showImage(galMode === "dwg" ? dwgIdx : photoIdx);
   }
 
   function renderOptionState() {
@@ -192,9 +198,9 @@ export function initRenewal() {
     $("[data-gal-tabs]", dlg)!.hidden = nd === 0;
     $("[data-dwg-count]", dlg)!.textContent = nd > 1 ? String(nd) : "";
     galMode = "photo"; photoIdx = 0; dwgIdx = 0;
-    syncDwgToOption();
+    syncGalleryToOption();
     renderThumbs();
-    showImage(0);
+    showImage(photoIdx);
 
     const optsWrap = $("[data-dlg-opts-wrap]", dlg)!;
     const opts = $("[data-dlg-opts]", dlg)!;
@@ -203,7 +209,7 @@ export function initRenewal() {
     for (const o of p.options || []) {
       const b = el("button", { type: "button", "data-no": o.no });
       b.append(el("span", { class: "mono", style: "font-weight:600" }, o.no), document.createTextNode(" " + o.label));
-      b.addEventListener("click", () => { optNo = o.no; renderOptionState(); syncDwgToOption(); setUrl(optNo); });
+      b.addEventListener("click", () => { optNo = o.no; renderOptionState(); syncGalleryToOption(); setUrl(optNo); });
       opts.append(b);
     }
     renderOptionState();
@@ -219,7 +225,7 @@ export function initRenewal() {
     $("[data-dlg-related-wrap]", dlg)!.hidden = relParts.length === 0;
     for (const r of relParts) {
       const b = el("button", { type: "button" });
-      b.append(el("img", { src: r.images[r.images.length - 1], alt: "" }), el("span", { class: "badge", "data-line": r.line }, r.no), document.createTextNode(r.name));
+      b.append(el("img", { src: r.images[0], alt: "" }), el("span", { class: "badge", "data-line": r.line }, r.no), document.createTextNode(r.name));
       b.addEventListener("click", () => openPart(r.no));
       rel.append(b);
     }

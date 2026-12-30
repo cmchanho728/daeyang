@@ -44,7 +44,7 @@ const specKeyEn: Record<string, string> = {
 };
 const optionEn: Record<string, string> = {
   정회전: "Standard rotation", 역회전: "Reverse rotation", 장축: "Long shaft", 단축: "Short shaft",
-  "단축 역회전": "Short shaft, reverse", "바이패스 내장": "Built-in bypass", 일반: "Standard",
+  "단축 역회전": "Short shaft, reverse", "바이패스 내장": "Built-in bypass", 일반: "Standard", "내부 구조": "Cutaway",
 };
 
 /** 사양 값 안의 한글 표기를 영어로 (예: 대 2½" 배관용 → L: 2½" pipe) */
@@ -86,6 +86,7 @@ export function localizePart(p: Part, lang: Lang): LocalPart {
     cat: catEn[p.cat] ?? p.cat,
     desc: descEn[p.no] ?? "",
     specs: p.specs.map(([k, v]) => [specKeyEn[k] ?? k, valueEn(v)] as [string, string]),
+    imageInfo: p.imageInfo?.map((d) => (d.label ? { ...d, label: optionEn[d.label] ?? d.label } : d)),
     options: p.options?.map((o) => ({ no: o.no, label: optionEn[o.label] ?? o.label })),
   };
 }

@@ -57,7 +57,7 @@ const boards = Object.entries(diagrams).map(([key, d]) => ({
     const items = found.map((p) => ({
       no: p.no,
       name: p.name,
-      img: p.images[p.images.length - 1],
+      img: p.images[0],
       sub: p.options && p.options.length > 1 ? `${brief(p.specs)} · ${t.options(p.options.length)}` : brief(p.specs),
     }));
     const kind = noteKind(s.note);

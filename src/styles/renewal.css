@@ -17,6 +17,8 @@
 
 * { box-sizing: border-box; }
 body.rn { word-break: keep-all; overflow-wrap: anywhere; margin: 0; font-family: var(--sans); color: var(--ink); background: #fff; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+/* display를 지정한 요소도 hidden이면 숨긴다 */
+.rn [hidden] { display: none !important; }
 .rn a { color: var(--navy); text-decoration: none; }
 .rn a:hover { color: var(--orange); }
 .rn button { font-family: inherit; cursor: pointer; }
@@ -26,7 +28,7 @@ body.rn { word-break: keep-all; overflow-wrap: anywhere; margin: 0; font-family:
 @media (max-width: 640px) { .wrap { padding-inline: 18px; } }
 
 /* 부품번호 배지: 카탈로그·웹 공통 */
-.badge { font-family: var(--mono); font-weight: 600; color: #fff; background: var(--line-1); border-radius: 4px; padding: 2px 8px; font-size: 13px; line-height: 1.5; display: inline-block; }
+.badge { flex: none; white-space: nowrap; font-family: var(--mono); font-weight: 600; color: #fff; background: var(--line-1); border-radius: 4px; padding: 2px 8px; font-size: 13px; line-height: 1.5; display: inline-block; }
 .badge[data-line="3"] { background: var(--line-3); }
 .badge[data-line="5"] { background: var(--line-5); }
 
@@ -91,8 +93,8 @@ dialog.part-dlg::backdrop { background: rgba(21, 23, 31, .55); }
 .dwg-bar a { color: var(--navy); font-weight: 600; text-decoration: none; padding: 6px 0; }
 .dwg-bar a:hover { text-decoration: underline; }
 .thumbs { display: flex; gap: 8px; flex-wrap: wrap; }
-.thumbs.dwg button { height: auto; width: 96px; display: flex; flex-direction: column; gap: 2px; }
-.thumbs.dwg img { height: 56px; }
+.thumbs.labeled button { height: auto; width: 96px; display: flex; flex-direction: column; gap: 2px; }
+.thumbs.labeled img { height: 56px; }
 .thumbs .tl { font-size: 11px; color: var(--muted); line-height: 1.25; text-align: center; padding: 0 2px 2px; }
 .thumbs button { width: 76px; height: 60px; border: 2px solid var(--border); border-radius: 6px; background: #fff; padding: 2px; }
 .thumbs button[aria-pressed="true"] { border-color: var(--navy); }

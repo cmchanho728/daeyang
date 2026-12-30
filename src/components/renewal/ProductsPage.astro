@@ -77,7 +77,7 @@ const cats = [...new Set(items.map((i) => i.loc.cat))].map((c) => ({
           data-search={[p.no, ...(p.options || []).map((o) => o.no), p.name, p.en, p.cat, loc.cat].join(" ").toLowerCase()}
         >
           <span class="ph">
-            <img src={p.images[p.images.length - 1]} alt="" loading="lazy" />
+            <img src={p.images[0]} alt="" loading="lazy" />
             <span class="badge" data-line={p.line}>{p.no}</span>
             {p.options && p.options.length > 1 && <span class="opt">{t.options(p.options.length)}</span>}
             {!!p.drawings?.length && <span class="dwg-tag">{t.dwg}</span>}
