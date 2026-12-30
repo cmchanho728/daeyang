@@ -15,7 +15,7 @@ const t = {
     seg: "배관도 선택", board: (name: string) => `${name} 배관도`, keyOn: "선택한 자리", keyNone: "부품번호 없음",
     imgHint: "번호를 눌러 부품을 확인하세요", legendH: "도면 번호 ↔ 부품번호",
     pfoot: "눌러서 사양을 확인하고 견적 바구니에 담으세요.",
-    options: (n: number) => `옵션 ${n}`, more: (first: string, n: number) => `${first} 외 ${n}`, noNo: "번호 없음",
+    more: (first: string, n: number) => `${first} 외 ${n}`, noNo: "번호 없음",
     note: { soon: "제품 추가 예정", checking: "확인 중" },
     aria: (title: string, n: number, label: string, c: number) => `${title} ${n}번 ${label}${c ? ` (${c}종)` : ""}`,
   },
@@ -24,7 +24,7 @@ const t = {
     seg: "Choose a diagram", board: (name: string) => `${name} diagram`, keyOn: "Selected", keyNone: "No part number",
     imgHint: "Tap a number to see the part", legendH: "Diagram number ↔ part number",
     pfoot: "Tap a part to see its specs and add it to your quote list.",
-    options: (n: number) => `${n} options`, more: (first: string, n: number) => `${first} +${n}`, noNo: "No number",
+    more: (first: string, n: number) => `${first} +${n}`, noNo: "No number",
     note: { soon: "Coming soon", checking: "Being confirmed" },
     aria: (title: string, n: number, label: string, c: number) => `${title} no. ${n} ${label}${c ? ` (${c} types)` : ""}`,
   },
@@ -58,7 +58,7 @@ const boards = Object.entries(diagrams).map(([key, d]) => ({
       no: p.no,
       name: p.name,
       img: p.images[0],
-      sub: p.options && p.options.length > 1 ? `${brief(p.specs)} · ${t.options(p.options.length)}` : brief(p.specs),
+      sub: brief(p.specs),
     }));
     const kind = noteKind(s.note);
     return {

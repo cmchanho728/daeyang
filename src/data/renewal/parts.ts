@@ -7,10 +7,8 @@ import { baseUrl } from "../products/base";
 
 export type Line = "1" | "3" | "5";
 
-export interface PartOption {
-  no: string;
-  label: string;
-}
+/** 재질. 부품번호가 같고 재질만 다른 제품은 한 창 안에서 고른다 (FC=주물) */
+export type Material = "FC" | "SUS" | "STEEL";
 
 export interface Part {
   no: string;
@@ -21,13 +19,13 @@ export interface Part {
   desc: string;
   /** 첫 장이 목록 카드에 쓰이는 대표 사진 */
   images: string[];
-  /** images와 같은 순서의 설명. opt가 있으면 그 옵션 번호의 사진, label은 구경·재질 표기 */
-  imageInfo?: { label?: string; opt?: string }[];
-  /** 부품번호가 따로 있는 옵션(정회전/역회전 등). 웹에서는 한 창 안의 선택지로 묶는다. */
-  options?: PartOption[];
+  /** images와 같은 순서의 설명. label은 구경 등, mat은 사진 속 제품의 재질 */
+  imageInfo?: { label?: string; mat?: Material }[];
+  /** 고를 수 있는 재질. 부품번호가 다르면 옵션으로 묶지 않고 별도 제품으로 둔다. */
+  materials?: Material[];
   specs: [string, string][];
-  /** 외관도(치수 도면). opt가 있으면 그 옵션 번호의 도면, label은 크기 표기 등 */
-  drawings?: { src: string; label?: string; opt?: string }[];
+  /** 외관도(치수 도면). label은 크기 표기 등 */
+  drawings?: { src: string; label?: string }[];
   /** 분뇨차 배관도 번호 */
   diagram?: number;
   /** 현재 카탈로그 쪽 번호 */
@@ -44,52 +42,95 @@ export const lines: Record<Line, { name: string; en: string; code: string; color
 
 const img = (file: string) => `${baseUrl}renewal/parts/${file}`;
 // 외관도는 기존 홈페이지 이미지(public/products/...)를 그대로 쓴다
-const dwg = (path: string, label?: string, opt?: string) => ({ src: `${baseUrl}products/${path}`, label, opt });
+const dwg = (path: string, label?: string) => ({ src: `${baseUrl}products/${path}`, label });
 
 export const parts: Part[] = [
   {
-    no: "101", line: "1", cat: "진공펌프", name: "10L 대용량 진공펌프", en: "10L High Capacity Vacuum Pump",
+    no: "101", line: "1", cat: "진공펌프", name: "10L 대용량 진공펌프 (정회전)", en: "10L High Capacity Vacuum Pump (standard rotation)",
     desc: "좁은 공간에 2대 달던 펌프를 1대로 대체해 같은 성능을 냅니다. 분뇨·오수 처리 차량용 고진공 펌프.",
     images: [img("101-n.webp"), img("101-b.jpg")], imageInfo: [{}, { label: "내부 구조" }],
-    options: [{ no: "101", label: "정회전" }, { no: "102", label: "역회전" }],
     drawings: [dwg("pump/pump-vacuum-10l-outer.jpg")],
     specs: [["회전수", "400–500 rpm"], ["크기 (L×W×H)", "817 × 276 × 283 mm"], ["무게", "141 kg"]],
     diagram: 11, page: 6, related: ["121", "140", "143"], popular: true,
   },
   {
-    no: "103", line: "1", cat: "진공펌프", name: "8L 대용량 진공펌프", en: "8L High Capacity Vacuum Pump",
+    no: "102", line: "1", cat: "진공펌프", name: "10L 대용량 진공펌프 (역회전)", en: "10L High Capacity Vacuum Pump (reverse rotation)",
+    desc: "좁은 공간에 2대 달던 펌프를 1대로 대체해 같은 성능을 냅니다. 분뇨·오수 처리 차량용 고진공 펌프.",
+    images: [img("101-n.webp"), img("101-b.jpg")], imageInfo: [{}, { label: "내부 구조" }],
+    drawings: [dwg("pump/pump-vacuum-10l-outer.jpg")],
+    specs: [["회전수", "400–500 rpm"], ["크기 (L×W×H)", "817 × 276 × 283 mm"], ["무게", "141 kg"]],
+    diagram: 11, page: 6, related: ["121", "140", "143"],
+  },
+  {
+    no: "103", line: "1", cat: "진공펌프", name: "8L 대용량 진공펌프 (정회전)", en: "8L High Capacity Vacuum Pump (standard rotation)",
     desc: "10L보다 짧은 차체에 맞춘 대용량 진공펌프.",
     images: [img("103-n.webp")],
-    options: [{ no: "103", label: "정회전" }, { no: "104", label: "역회전" }],
     drawings: [dwg("pump/pump-vacuum-8l-outer.jpg")],
     specs: [["회전수", "400–500 rpm"], ["크기 (L×W×H)", "678 × 276 × 283 mm"], ["무게", "111 kg"]],
     diagram: 11, page: 6, related: ["121", "140"],
   },
   {
-    no: "110", line: "1", cat: "진공펌프", name: "5L 진공펌프", en: "Vacuum Pump 5L/rev",
+    no: "104", line: "1", cat: "진공펌프", name: "8L 대용량 진공펌프 (역회전)", en: "8L High Capacity Vacuum Pump (reverse rotation)",
+    desc: "10L보다 짧은 차체에 맞춘 대용량 진공펌프.",
+    images: [img("103-n.webp")],
+    drawings: [dwg("pump/pump-vacuum-8l-outer.jpg")],
+    specs: [["회전수", "400–500 rpm"], ["크기 (L×W×H)", "678 × 276 × 283 mm"], ["무게", "111 kg"]],
+    diagram: 11, page: 6, related: ["121", "140"],
+  },
+  {
+    no: "110", line: "1", cat: "진공펌프", name: "5L 진공펌프 (장축)", en: "Vacuum Pump 5L/rev (long shaft)",
     desc: "인분·폐수 처리 차량용 고진공 정밀 펌프.",
-    images: [img("110-n.webp"), img("111-n.webp"), img("112-n.webp")], imageInfo: [{ opt: "110" }, { opt: "111" }, { opt: "112" }],
-    options: [{ no: "110", label: "장축" }, { no: "111", label: "단축" }, { no: "112", label: "단축 역회전" }],
-    drawings: [dwg("vc/pump/5l-long-outer.jpg", undefined, "110"), dwg("vc/pump/5l-ccw-outer.jpg", undefined, "112")],
-    specs: [["회전수", "400–500 rpm"], ["크기 (L×W×H)", "537(장축) / 485(단축) × 285 × 265 mm"], ["무게", "76 kg"]],
+    images: [img("110-n.webp")],
+    drawings: [dwg("vc/pump/5l-long-outer.jpg")],
+    specs: [["회전수", "400–500 rpm"], ["크기 (L×W×H)", "537 × 285 × 265 mm"], ["무게", "76 kg"]],
     diagram: 11, page: 6, related: ["122", "140"],
   },
   {
-    no: "113", line: "1", cat: "진공펌프", name: "3L 진공펌프", en: "Vacuum Pump 3L/rev",
+    no: "111", line: "1", cat: "진공펌프", name: "5L 진공펌프 (단축)", en: "Vacuum Pump 5L/rev (short shaft)",
+    desc: "인분·폐수 처리 차량용 고진공 정밀 펌프.",
+    images: [img("111-n.webp")],
+    specs: [["회전수", "400–500 rpm"], ["크기 (L×W×H)", "485 × 285 × 265 mm"], ["무게", "76 kg"]],
+    diagram: 11, page: 6, related: ["122", "140"],
+  },
+  {
+    no: "112", line: "1", cat: "진공펌프", name: "5L 진공펌프 (단축 역회전)", en: "Vacuum Pump 5L/rev (short shaft, reverse)",
+    desc: "인분·폐수 처리 차량용 고진공 정밀 펌프.",
+    images: [img("112-n.webp")],
+    drawings: [dwg("vc/pump/5l-ccw-outer.jpg")],
+    specs: [["회전수", "400–500 rpm"], ["크기 (L×W×H)", "485 × 285 × 265 mm"], ["무게", "76 kg"]],
+    diagram: 11, page: 6, related: ["122", "140"],
+  },
+  {
+    no: "113", line: "1", cat: "진공펌프", name: "3L 진공펌프 (장축)", en: "Vacuum Pump 3L/rev (long shaft)",
     desc: "소형 차량용 고진공 정밀 펌프.",
     images: [img("113-n.webp")],
-    options: [{ no: "113", label: "장축" }, { no: "114", label: "단축" }, { no: "115", label: "단축 역회전" }],
-    drawings: [dwg("pump/pump-vacuum-3l-outer.jpg"), dwg("vc/pump/5l-cw-outer.jpg", undefined, "114")],
-    specs: [["회전수", "500–600 rpm"], ["크기 (L×W×H)", "500(장축) / 478(단축) × 280 × 245 mm"], ["무게", "56 kg"]],
+    drawings: [dwg("pump/pump-vacuum-3l-outer.jpg")],
+    specs: [["회전수", "500–600 rpm"], ["크기 (L×W×H)", "500 × 280 × 245 mm"], ["무게", "56 kg"]],
+    diagram: 11, page: 6, related: ["122"],
+  },
+  {
+    no: "114", line: "1", cat: "진공펌프", name: "3L 진공펌프 (단축)", en: "Vacuum Pump 3L/rev (short shaft)",
+    desc: "소형 차량용 고진공 정밀 펌프.",
+    images: [img("113-n.webp")],
+    drawings: [dwg("vc/pump/5l-cw-outer.jpg"), dwg("pump/pump-vacuum-3l-outer.jpg")],
+    specs: [["회전수", "500–600 rpm"], ["크기 (L×W×H)", "478 × 280 × 245 mm"], ["무게", "56 kg"]],
+    diagram: 11, page: 6, related: ["122"],
+  },
+  {
+    no: "115", line: "1", cat: "진공펌프", name: "3L 진공펌프 (단축 역회전)", en: "Vacuum Pump 3L/rev (short shaft, reverse)",
+    desc: "소형 차량용 고진공 정밀 펌프.",
+    images: [img("113-n.webp")],
+    drawings: [dwg("pump/pump-vacuum-3l-outer.jpg")],
+    specs: [["회전수", "500–600 rpm"], ["크기 (L×W×H)", "478 × 280 × 245 mm"], ["무게", "56 kg"]],
     diagram: 11, page: 6, related: ["122"],
   },
   {
     no: "121", line: "1", cat: "밸브", name: '2½" 사방밸브 (원형)', en: '2½" Four-way Valve (round)',
     desc: "탱크 내부 공기를 흡입·배출·대기압 모드로 전환합니다.",
-    images: [img("121-n.webp")],
+    images: [img("121-n.webp"), img("121-a.jpg")], imageInfo: [{ mat: "SUS" }, { mat: "FC" }], materials: ["FC", "SUS"],
     drawings: [dwg("vc/valve/4way-65a-outer.jpg", '65A (2½")')],
     specs: [["규격", '2½"'], ["크기 (L×W×H)", "200 × 187 × 350 mm"], ["무게", "17 kg"], ["재질", "FC, SUS"]],
-    diagram: 6, page: 7, related: ["101", "140"], popular: true,
+    diagram: 6, page: 7, related: ["101", "102", "140"], popular: true,
   },
   {
     no: "122", line: "1", cat: "밸브", name: '2" 사방밸브 (사각)', en: '2" Four-way Valve (square)',
@@ -97,12 +138,12 @@ export const parts: Part[] = [
     images: [img("122-n.webp")],
     drawings: [dwg("vc/valve/4way-50a-outer.jpg", '50A (2")')],
     specs: [["규격", '2"'], ["크기 (L×W×H)", "166 × 140 × 247 mm"], ["무게", "8.9 kg"], ["재질", "FC"]],
-    diagram: 6, page: 7, related: ["110", "113"],
+    diagram: 6, page: 7, related: ["110", "111", "113", "114"],
   },
   {
     no: "125", line: "1", cat: "맨홀", name: "메인맨홀", en: "Main Manhole",
     desc: "탱크 안 액체가 오일 순환 배관으로 넘어오는 것을 막습니다.",
-    images: [img("125-n.webp"), img("125-sus.webp")], imageInfo: [{ label: "FC" }, { label: "SUS" }],
+    images: [img("125-n.webp"), img("125-sus.webp")], imageInfo: [{ mat: "FC" }, { mat: "SUS" }], materials: ["FC", "SUS"],
     drawings: [dwg("vc/etc/manhole-outer.jpg")],
     specs: [["재질", "FC, SUS"]],
     diagram: 3, page: 7, related: ["159", "161", "155", "550", "585", "587"],
@@ -126,25 +167,25 @@ export const parts: Part[] = [
   {
     no: "143", line: "1", cat: "오일계통", name: "오일통", en: "Oil Sump",
     desc: "펌프에 공급할 적정 오일량을 저장합니다.",
-    images: [img("143-65a.webp"), img("143-50a.webp"), img("143-sus.webp")], imageInfo: [{ label: '65A (2½")' }, { label: '50A (2")' }, { label: "65A SUS" }],
+    images: [img("143-65a.webp"), img("143-50a.webp"), img("143-sus.webp")], imageInfo: [{ label: '65A (2½")', mat: "FC" }, { label: '50A (2")', mat: "FC" }, { label: '65A (2½")', mat: "SUS" }], materials: ["FC", "SUS"],
     drawings: [dwg("vc/etc/oiltank-65a-outer.jpg", '65A (2½")'), dwg("vc/etc/oiltank-50a-outer.jpg", '50A (2")')],
-    specs: [["규격", '대 2½" 배관용 / 소 2" 배관용']],
+    specs: [["규격", '대 2½" 배관용 / 소 2" 배관용'], ["재질", "FC, SUS"]],
     diagram: 13, page: 9, related: ["147", "101", "580"],
   },
   {
     no: "147", line: "1", cat: "오일계통", name: "오일여과기", en: "Oil Filter",
     desc: "펌프에서 나온 공기와 오일을 분리해 오일만 오일통으로 보냅니다.",
-    images: [img("147.jpg"), img("147-50a.webp")], imageInfo: [{ label: '65A (2½")' }, { label: '50A (2")' }],
+    images: [img("147.jpg"), img("147-50a.webp")], imageInfo: [{ label: '65A (2½")', mat: "FC" }, { label: '50A (2")', mat: "FC" }], materials: ["FC", "SUS"],
     drawings: [dwg("vc/etc/oilfilter-65a-outer.jpg", '65A (2½")'), dwg("vc/etc/oilfilter-50a-outer.jpg", '50A (2")')],
-    specs: [["규격", '대 2½" 배관용 / 소 2" 배관용']],
+    specs: [["규격", '대 2½" 배관용 / 소 2" 배관용'], ["재질", "FC, SUS"]],
     diagram: 12, page: 9, related: ["143"],
   },
   {
     no: "150", line: "1", cat: "오일계통", name: "에어크리너", en: "Air Cleaner",
     desc: "탱크 액체나 펌프 오일이 넘칠 때 눈으로 확인하는 장치.",
-    images: [img("150-65a.webp"), img("150-50a.webp"), img("150-sus.webp")], imageInfo: [{ label: '65A (2½")' }, { label: '50A (2")' }, { label: "65A SUS" }],
+    images: [img("150-65a.webp"), img("150-50a.webp"), img("150-sus.webp")], imageInfo: [{ label: '65A (2½")', mat: "FC" }, { label: '50A (2")', mat: "FC" }, { label: '65A (2½")', mat: "SUS" }], materials: ["FC", "SUS"],
     drawings: [dwg("vc/etc/airclean-65a-outer.jpg", '65A (2½")'), dwg("vc/etc/airclean-50a-outer.jpg", '50A (2")')],
-    specs: [["규격", '대 2½" 배관용 / 소 2" 배관용']],
+    specs: [["규격", '대 2½" 배관용 / 소 2" 배관용'], ["재질", "FC, SUS"]],
     diagram: 9, page: 9, related: ["140", "581"],
   },
   {
@@ -177,29 +218,43 @@ export const parts: Part[] = [
   { no: "183", line: "1", cat: "조인트", name: "일반 등속조인트", en: "CV Joint", desc: "PTO와 펌프를 잇는 드라이브 샤프트용 조인트.", images: [img("183.jpg")], specs: [], diagram: 19, page: 11, related: ["182"] },
 
   {
-    no: "301", line: "3", cat: "기어펌프", name: '4" 기어펌프 1000', en: 'Gear Pump 1000 (4")',
-    desc: "한 쌍의 헬리컬 기어가 돌며 유체를 흡입·배출합니다. 바이패스(안전밸브) 내장형이 있습니다.",
-    images: [img("302-n.webp"), img("301-a.jpg")], imageInfo: [{ opt: "302" }, { opt: "301" }],
-    options: [{ no: "301", label: "바이패스 내장" }, { no: "302", label: "일반" }],
-    drawings: [dwg("tl/pump/1000-bypass-outer.jpg", undefined, "301"), dwg("tl/pump/1000-outer.jpg", undefined, "302")],
-    specs: [["회전수", "600 rpm"], ["크기 (L×W×H)", "278 × 338 × 614 mm (일반 520)"], ["무게", "103 kg (일반 99 kg)"]],
+    no: "301", line: "3", cat: "기어펌프", name: '4" 기어펌프 1000 (바이패스 내장)', en: 'Gear Pump 1000 (4") with Built-in Bypass',
+    desc: "한 쌍의 헬리컬 기어가 돌며 유체를 흡입·배출합니다. 바이패스(안전밸브) 내장형입니다.",
+    images: [img("301-a.jpg")],
+    drawings: [dwg("tl/pump/1000-bypass-outer.jpg")],
+    specs: [["회전수", "600 rpm"], ["크기 (L×W×H)", "278 × 338 × 614 mm"], ["무게", "103 kg"]],
+    diagram: 1, page: 14, related: ["310", "334", "340"],
+  },
+  {
+    no: "302", line: "3", cat: "기어펌프", name: '4" 기어펌프 1000 (일반)', en: 'Gear Pump 1000 (4")',
+    desc: "한 쌍의 헬리컬 기어가 돌며 유체를 흡입·배출합니다.",
+    images: [img("302-n.webp"), img("302.jpg")], imageInfo: [{ mat: "SUS" }, { mat: "FC" }], materials: ["FC", "SUS"],
+    drawings: [dwg("tl/pump/1000-outer.jpg")],
+    specs: [["회전수", "600 rpm"], ["크기 (L×W×H)", "278 × 338 × 520 mm"], ["무게", "99 kg"], ["재질", "FC, SUS"]],
     diagram: 1, page: 14, related: ["310", "334", "340"], popular: true,
   },
   {
     no: "303", line: "3", cat: "기어펌프", name: '3" 기어펌프 600', en: 'Gear Pump 600 (3")',
     desc: "한 쌍의 헬리컬 기어가 돌며 유체를 흡입·배출합니다.",
-    images: [img("303-n.webp")],
+    images: [img("303-n.webp")], imageInfo: [{ mat: "FC" }], materials: ["FC", "SUS"],
     drawings: [dwg("tl/pump/600-outer.jpg")],
-    specs: [["회전수", "600 rpm"], ["크기 (L×W×H)", "250 × 284 × 378 mm"], ["무게", "50 kg"]],
+    specs: [["회전수", "600 rpm"], ["크기 (L×W×H)", "250 × 284 × 378 mm"], ["무게", "50 kg"], ["재질", "FC, SUS"]],
     diagram: 1, page: 14, related: ["312"],
   },
   {
-    no: "305", line: "3", cat: "기어펌프", name: '2" 기어펌프 300', en: 'Gear Pump 300 (2")',
+    no: "305", line: "3", cat: "기어펌프", name: '2" 기어펌프 300 (바이패스 내장)', en: 'Gear Pump 300 (2") with Built-in Bypass',
+    desc: "한 쌍의 헬리컬 기어가 돌며 유체를 흡입·배출합니다. 바이패스(안전밸브) 내장형입니다.",
+    images: [img("305-n.webp")],
+    drawings: [dwg("tl/pump/300-bypass-outer.jpg")],
+    specs: [["회전수", "600 rpm"], ["크기 (L×W×H)", "230 × 276 × 390 mm"], ["무게", "41 kg"]],
+    diagram: 1, page: 14, related: ["314"],
+  },
+  {
+    no: "306", line: "3", cat: "기어펌프", name: '2" 기어펌프 300 (일반)', en: 'Gear Pump 300 (2")',
     desc: "한 쌍의 헬리컬 기어가 돌며 유체를 흡입·배출합니다.",
-    images: [img("305-n.webp"), img("306-n.webp")], imageInfo: [{ opt: "305" }, { opt: "306" }],
-    options: [{ no: "305", label: "바이패스 내장" }, { no: "306", label: "일반" }],
-    drawings: [dwg("tl/pump/300-bypass-outer.jpg", undefined, "305"), dwg("tl/pump/300-outer.jpg", undefined, "306")],
-    specs: [["회전수", "600 rpm"], ["크기 (L×W×H)", "230 × 276 × 390 mm (일반 283)"], ["무게", "41 kg (일반 34 kg)"]],
+    images: [img("306-n.webp")],
+    drawings: [dwg("tl/pump/300-outer.jpg")],
+    specs: [["회전수", "600 rpm"], ["크기 (L×W×H)", "230 × 276 × 283 mm"], ["무게", "34 kg"]],
     diagram: 1, page: 14, related: ["314"],
   },
   {
@@ -210,16 +265,16 @@ export const parts: Part[] = [
     specs: [["회전수", "600 rpm"], ["크기 (L×W×H)", "200 × 230 × 334 mm"], ["무게", "25 kg"]],
     diagram: 1, page: 14,
   },
-  { no: "310", line: "3", cat: "밸브", name: '3" 사방밸브', en: '3" Four-way Valve', desc: "흡입·배출·정지·중력 모드로 유체를 조작합니다.", images: [img("310-n.webp")], drawings: [dwg("tl/valve/4way-80-outer.jpg", '80A (3")')], specs: [["규격", '3"'], ["재질", "SUS, FC"]], diagram: 2, page: 15, related: ["301"] },
-  { no: "312", line: "3", cat: "밸브", name: '2½" 사방밸브', en: '2½" Four-way Valve', desc: "흡입·배출·정지·중력 모드로 유체를 조작합니다.", images: [img("312-n.webp")], drawings: [dwg("tl/valve/4way-65-outer.jpg", '65A (2½")')], specs: [["규격", '2½"'], ["재질", "SUS, FC"]], diagram: 2, page: 15, related: ["303"] },
-  { no: "314", line: "3", cat: "밸브", name: '2" 사방밸브', en: '2" Four-way Valve', desc: "흡입·배출·정지·중력 모드로 유체를 조작합니다.", images: [img("314-n.webp")], drawings: [dwg("tl/valve/4way-50-outer.jpg", '50A (2")')], specs: [["규격", '2"'], ["재질", "FC"]], diagram: 2, page: 15, related: ["305"] },
-  { no: "320", line: "3", cat: "밸브", name: "이방밸브", en: "Two-way Valve", desc: "탱크 안팎 물질의 통로이자 배출·차단 밸브.", images: [img("320-n.webp")], drawings: [dwg("tl/valve/2way-80-outer.jpg", '80A (3")'), dwg("tl/valve/2way-50-outer.jpg", '50A (2")')], specs: [["규격", '3", 2"'], ["재질", "FC"]], diagram: 3, page: 15 },
-  { no: "325", line: "3", cat: "밸브", name: "보텀밸브", en: "Bottom Valve", desc: "탱크 안팎 물질을 흡입·배출·차단합니다. 비상시 여러 칸을 한 번에 차단합니다.", images: [img("325-n.webp")], drawings: [dwg("tl/valve/bottom-80-outer.jpg", '80A (3")')], specs: [["규격", '2", 3"'], ["재질", "FC, SUS"]], diagram: 4, page: 16, related: ["344"], popular: true },
+  { no: "310", line: "3", cat: "밸브", name: '3" 사방밸브', en: '3" Four-way Valve', desc: "흡입·배출·정지·중력 모드로 유체를 조작합니다.", images: [img("310-n.webp"), img("310.jpg")], imageInfo: [{ mat: "SUS" }, { mat: "FC" }], materials: ["FC", "SUS"], drawings: [dwg("tl/valve/4way-80-outer.jpg", '80A (3")')], specs: [["규격", '3"'], ["재질", "SUS, FC"]], diagram: 2, page: 15, related: ["301", "302"] },
+  { no: "312", line: "3", cat: "밸브", name: '2½" 사방밸브', en: '2½" Four-way Valve', desc: "흡입·배출·정지·중력 모드로 유체를 조작합니다.", images: [img("312-n.webp"), img("312.jpg")], imageInfo: [{ mat: "SUS" }, { mat: "FC" }], materials: ["FC", "SUS"], drawings: [dwg("tl/valve/4way-65-outer.jpg", '65A (2½")')], specs: [["규격", '2½"'], ["재질", "SUS, FC"]], diagram: 2, page: 15, related: ["303"] },
+  { no: "314", line: "3", cat: "밸브", name: '2" 사방밸브', en: '2" Four-way Valve', desc: "흡입·배출·정지·중력 모드로 유체를 조작합니다.", images: [img("314-n.webp")], drawings: [dwg("tl/valve/4way-50-outer.jpg", '50A (2")')], specs: [["규격", '2"'], ["재질", "FC"]], diagram: 2, page: 15, related: ["305", "306"] },
+  { no: "320", line: "3", cat: "밸브", name: "이방밸브", en: "Two-way Valve", desc: "탱크 안팎 물질의 통로이자 배출·차단 밸브.", images: [img("320-n.webp"), img("320.jpg")], imageInfo: [{ mat: "SUS" }, { mat: "FC" }], materials: ["FC", "SUS"], drawings: [dwg("tl/valve/2way-80-outer.jpg", '80A (3")'), dwg("tl/valve/2way-50-outer.jpg", '50A (2")')], specs: [["규격", '3" (주물, SUS), 2" (주물)'], ["재질", "FC, SUS"]], diagram: 3, page: 15 },
+  { no: "325", line: "3", cat: "밸브", name: "보텀밸브", en: "Bottom Valve", desc: "탱크 안팎 물질을 흡입·배출·차단합니다. 비상시 여러 칸을 한 번에 차단합니다.", images: [img("325-n.webp")], imageInfo: [{ mat: "FC" }], materials: ["FC", "SUS"], drawings: [dwg("tl/valve/bottom-80-outer.jpg", '80A (3")')], specs: [["규격", '2", 3"'], ["재질", "FC, SUS"]], diagram: 4, page: 16, related: ["344"], popular: true },
   { no: "330", line: "3", cat: "밸브", name: "레버식 보텀밸브", en: "Lever Type Bottom Valve", desc: "탱크 밑면에 달고 와이어로 이어 레버로 여닫습니다.", images: [img("330.jpg")], specs: [["규격", '2", 2½"'], ["재질", "FC"]], diagram: 4, page: 16 },
-  { no: "332", line: "3", cat: "밸브", name: "메인밸브", en: "Main Valve", desc: "탱크 안팎 물질을 흡입·배출·차단합니다.", images: [img("332.jpg")], specs: [["규격", '3"'], ["재질", "FC, SUS"]], page: 16, related: ["344"] },
-  { no: "334", line: "3", cat: "기타", name: "Y-스트레이너", en: "Y-Strainer", desc: "펌프로 들어가는 이물질을 걸러 줍니다.", images: [img("334-80a.webp"), img("334-65a.webp")], imageInfo: [{ label: '80A (3")' }, { label: '65A (2½")' }], specs: [["규격", '3", 2½"'], ["재질", "FC"]], diagram: 5, page: 16, related: ["301"] },
-  { no: "340", line: "3", cat: "밸브", name: "유조차 안전밸브", en: 'Safety Valve 2½"', desc: "배관 압력이 2–2.5 kgf/㎠를 넘지 않게 유지합니다.", images: [img("340-n.webp")], specs: [["규격", '2½"'], ["재질", "FC, SUS"]], diagram: 6, page: 17 },
-  { no: "342", line: "3", cat: "맨홀", name: "맨홀 앗세이", en: "Manhole Assy", desc: "한 번에 여닫는 점검 뚜껑. 탱크 압력이 0.2 kgf/㎠가 되면 안전밸브가 열려 압력을 뺍니다.", images: [img("342.jpg")], specs: [["재질", "STEEL, SUS"]], diagram: 7, page: 17 },
+  { no: "332", line: "3", cat: "밸브", name: "메인밸브", en: "Main Valve", desc: "탱크 안팎 물질을 흡입·배출·차단합니다.", images: [img("332.jpg")], imageInfo: [{ mat: "FC" }], materials: ["FC", "SUS"], specs: [["규격", '3"'], ["재질", "FC, SUS"]], page: 16, related: ["344"] },
+  { no: "334", line: "3", cat: "기타", name: "Y-스트레이너", en: "Y-Strainer", desc: "펌프로 들어가는 이물질을 걸러 줍니다.", images: [img("334-80a.webp"), img("334-65a.webp")], imageInfo: [{ label: '80A (3")' }, { label: '65A (2½")' }], specs: [["규격", '3", 2½"'], ["재질", "FC"]], diagram: 5, page: 16, related: ["301", "302"] },
+  { no: "340", line: "3", cat: "밸브", name: "유조차 안전밸브", en: 'Safety Valve 2½"', desc: "배관 압력이 2–2.5 kgf/㎠를 넘지 않게 유지합니다.", images: [img("340-n.webp"), img("340.jpg")], imageInfo: [{ mat: "SUS" }, { mat: "FC" }], materials: ["FC", "SUS"], specs: [["규격", '2½"'], ["재질", "FC, SUS"]], diagram: 6, page: 17 },
+  { no: "342", line: "3", cat: "맨홀", name: "맨홀 앗세이", en: "Manhole Assy", desc: "한 번에 여닫는 점검 뚜껑. 탱크 압력이 0.2 kgf/㎠가 되면 안전밸브가 열려 압력을 뺍니다.", images: [img("342.jpg")], materials: ["STEEL", "SUS"], specs: [["재질", "STEEL, SUS"]], diagram: 7, page: 17 },
   { no: "344", line: "3", cat: "기타", name: "보텀핸들", en: "Bottom Handle", desc: "탱크 위에서 메인밸브와 보텀밸브를 조작합니다.", images: [img("344.jpg")], specs: [], diagram: 8, page: 17, related: ["325", "332"] },
 
   // ---- 5xx 패킹·소모품 (카탈로그 19쪽). 본 제품과의 연결(related)은 이름 기준이라 확인이 필요하다 ----

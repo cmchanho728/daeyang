@@ -8,12 +8,7 @@ import { baseUrl as base } from "../../utils/url";
 const PRODUCTS_PATH = `${base}renewal/products/`;
 
 export function getStaticPaths() {
-  const nos = new Set<string>();
-  for (const p of parts) {
-    nos.add(p.no);
-    for (const o of p.options || []) nos.add(o.no);
-  }
-  return [...nos].map((no) => ({ params: { no } }));
+  return parts.map(({ no }) => ({ params: { no } }));
 }
 
 const { no } = Astro.params;

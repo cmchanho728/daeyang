@@ -2,14 +2,14 @@
 // - 팝업이 열리면 주소가 ?p=101 로 바뀐다 → 링크 공유·카탈로그 QR이 바로 그 제품을 연다.
 // - 견적 바구니는 이 브라우저(localStorage)에만 저장되고, 카카오톡·이메일로 보낸다(입력 폼 없음).
 
-interface Opt { no: string; label: string }
-interface Dwg { src: string; label?: string; opt?: string }
-type ImgInfo = Omit<Dwg, "src">;
+interface Mat { key: string; label: string; full: string }
+interface Dwg { src: string; label?: string }
+interface ImgInfo { label?: string; mat?: string }
 interface ClientPart {
   no: string; line: string; lineName: string; cat: string; name: string; altName: string; desc: string;
-  images: string[]; imageInfo?: ImgInfo[]; drawings?: Dwg[]; options?: Opt[]; specs: [string, string][]; diagram?: number; page: number; related?: string[];
+  images: string[]; imageInfo?: ImgInfo[]; drawings?: Dwg[]; materials?: Mat[]; specs: [string, string][]; diagram?: number; page: number; related?: string[];
 }
-type Text = Record<"mailHeader" | "mailSubject" | "mailTail" | "unit" | "remove" | "copied" | "copyFail" | "partNo" | "option" | "crumb" | "photo" | "drawing" | "diagramLink" | "page" | "added", string>;
+type Text = Record<"mailHeader" | "mailSubject" | "mailTail" | "unit" | "remove" | "copied" | "copyFail" | "partNo" | "material" | "photoOther" | "crumb" | "photo" | "drawing" | "diagramLink" | "page" | "added", string>;
 interface ClientData { lang: string; parts: ClientPart[]; kakaoUrl: string; email: string; diagramUrl: string; productsUrl: string; text: Text }
 const fill = (tpl: string, v: Record<string, string | number>) => tpl.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ""));
 interface BasketItem { no: string; name: string; qty: number }
@@ -40,13 +40,11 @@ export function initRenewal() {
   // 견적 바구니는 언어별로 따로 저장 (품명이 화면 언어로 남도록)
   KEY = data.lang === "en" ? `${KEY_BASE}-en` : KEY_BASE;
   const byNo = new Map(data.parts.map((p) => [p.no, p]));
-  // 옵션 번호(102, 302 …)로 들어와도 본 제품을 찾는다
-  for (const p of data.parts) for (const o of p.options || []) if (!byNo.has(o.no)) byNo.set(o.no, p);
 
   const dlg = $<HTMLDialogElement>("[data-part-dlg]")!;
   const basketDlg = $<HTMLDialogElement>("[data-basket-dlg]")!;
   let cur: ClientPart | null = null;
-  let optNo = "";
+  let mat = ""; // 고른 재질 (재질 선택이 없는 제품은 빈 값)
   let qty = 1;
   // 갤러리: 사진 / 외관도 전환
   let galMode: "photo" | "dwg" = "photo";
@@ -67,7 +65,7 @@ export function initRenewal() {
       const li = el("li");
       li.append(el("span", { class: "badge", "data-line": b.no[0] }, b.no), el("span", { class: "nm" }, b.name), el("span", { class: "mono" }, `× ${b.qty}`));
       const rm = el("button", { type: "button", class: "icon-btn", "aria-label": `${T.remove} ${b.no}` }, "✕");
-      rm.addEventListener("click", () => { basket = basket.filter((x) => x.no !== b.no); saveBasket(basket); renderBasket(); });
+      rm.addEventListener("click", () => { basket = basket.filter((x) => x !== b); saveBasket(basket); renderBasket(); });
       li.append(rm);
       list.append(li);
     }
@@ -92,12 +90,9 @@ export function initRenewal() {
     history.replaceState(null, "", u);
   }
 
-  const dwgName = (d?: ImgInfo) => {
-    if (!d) return "";
-    if (d.label) return d.label;
-    const o = d.opt ? cur?.options?.find((x) => x.no === d.opt) : undefined;
-    return o ? `${o.no} ${o.label}` : "";
-  };
+  const matOf = (key?: string) => cur?.materials?.find((m) => m.key === key);
+  /** 사진 설명: 구경 + 재질 (예: 65A (2½") SUS) */
+  const photoName = (d?: ImgInfo) => [d?.label, matOf(d?.mat)?.label].filter(Boolean).join(" ");
 
   /** 현재 모드(사진/외관도)의 i번째 이미지를 크게 보여준다 */
   function showImage(i: number) {
@@ -111,18 +106,19 @@ export function initRenewal() {
       dwgIdx = i;
       const d = cur.drawings[i];
       main.src = d.src;
-      main.alt = `${cur.name} ${T.drawing}${dwgName(d) ? " · " + dwgName(d) : ""}`;
+      main.alt = `${cur.name} ${T.drawing}${d.label ? " · " + d.label : ""}`;
       bar.hidden = false;
-      $("[data-dwg-label]", dlg)!.textContent = [T.drawing, dwgName(d)].filter(Boolean).join(" · ");
+      $("[data-dwg-label]", dlg)!.textContent = [T.drawing, d.label].filter(Boolean).join(" · ");
       $<HTMLAnchorElement>("[data-dwg-open]", dlg)!.href = d.src;
     } else {
       photoIdx = i;
       main.src = cur.images[i];
-      const info = dwgName(cur.imageInfo?.[i]);
+      const info = photoName(cur.imageInfo?.[i]);
       main.alt = info ? `${cur.name} · ${info}` : cur.name;
       bar.hidden = true;
     }
     dlg.querySelectorAll("[data-dlg-thumbs] button").forEach((b, j) => b.setAttribute("aria-pressed", String(i === j)));
+    renderPhotoNote();
   }
 
   /** 모드에 맞는 썸네일 줄을 다시 그린다 */
@@ -133,11 +129,16 @@ export function initRenewal() {
     const dwg = galMode === "dwg";
     const list = dwg ? (cur.drawings || []).map((d) => d.src) : cur.images;
     if (list.length > 1) list.forEach((src, i) => {
-      const name = dwgName(dwg ? cur!.drawings![i] : cur!.imageInfo?.[i]);
+      const name = dwg ? cur!.drawings![i].label : photoName(cur!.imageInfo?.[i]);
       const b = el("button", { type: "button", "aria-label": `${dwg ? T.drawing : T.photo} ${name || i + 1}` });
       b.append(el("img", { src, alt: "" }));
       if (name) b.append(el("span", { class: "tl" }, name));
-      b.addEventListener("click", () => showImage(i));
+      b.addEventListener("click", () => {
+        showImage(i);
+        // 다른 재질의 사진을 고르면 재질 선택도 따라간다
+        const m = dwg ? undefined : cur!.imageInfo?.[i]?.mat;
+        if (m && m !== mat) { mat = m; renderMaterial(); }
+      });
       thumbs.append(b);
     });
     thumbs.classList.toggle("labeled", dwg || !!cur.imageInfo);
@@ -150,44 +151,47 @@ export function initRenewal() {
   }
   dlg.querySelectorAll<HTMLElement>("[data-gal-btn]").forEach((b) => b.addEventListener("click", () => setGalMode(b.dataset.galBtn as "photo" | "dwg")));
 
-  /** 옵션 번호에 딸린 사진·외관도가 있으면 그것을 고른다 */
-  function syncGalleryToOption() {
-    const pick = (list: ImgInfo[] = []) => {
-      const i = list.findIndex((d) => d.opt === optNo);
-      // 그 옵션 전용이 없으면 공통(옵션 지정 없는 것)으로
-      return i < 0 && list.some((d) => d.opt) ? list.findIndex((d) => !d.opt) : i;
-    };
-    const di = pick(cur?.drawings);
-    const pi = pick(cur?.imageInfo);
-    if (di >= 0) dwgIdx = di;
-    if (pi >= 0) photoIdx = pi;
-    if (galMode === "dwg" ? di >= 0 : pi >= 0) showImage(galMode === "dwg" ? dwgIdx : photoIdx);
-  }
-
-  function renderOptionState() {
+  /** 고른 재질을 버튼·사양표·사진 안내에 반영한다 */
+  function renderMaterial() {
     if (!cur) return;
-    $("[data-dlg-badge]", dlg)!.textContent = optNo;
-    $("[data-dlg-url]", dlg)!.textContent = `dyic.kr/p/${optNo}`;
-    dlg.querySelectorAll("[data-dlg-opts] button").forEach((b) => b.setAttribute("aria-pressed", String((b as HTMLElement).dataset.no === optNo)));
+    dlg.querySelectorAll<HTMLElement>("[data-dlg-opts] button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mat === mat)));
     const spec = $("[data-dlg-spec]", dlg)!;
     spec.replaceChildren();
-    const rows: [string, string][] = [[T.partNo, optNo]];
-    const opt = cur.options?.find((o) => o.no === optNo);
-    if (opt) rows.push([T.option, opt.label]);
-    rows.push(...cur.specs);
+    const full = matOf(mat)?.full;
+    const rows: [string, string][] = [[T.partNo, cur.no], ...cur.specs.map(([k, v]) => [k, full && k === T.material ? full : v] as [string, string])];
     for (const [k, v] of rows) { const d = el("div"); d.append(el("dt", {}, k), el("dd", {}, v)); spec.append(d); }
+    renderPhotoNote();
+  }
+
+  /** 고른 재질의 사진이 없으면 지금 보이는 사진이 무엇인지 알린다 */
+  function renderPhotoNote() {
+    const shown = matOf(cur?.imageInfo?.[photoIdx]?.mat);
+    const note = $("[data-photo-note]", dlg)!;
+    note.hidden = galMode === "dwg" || !shown || shown.key === mat;
+    if (!note.hidden) note.textContent = fill(T.photoOther, { label: shown!.label, want: matOf(mat)?.label ?? "" });
+  }
+
+  function pickMaterial(key: string) {
+    mat = key;
+    const i = cur?.imageInfo?.findIndex((d) => d.mat === key) ?? -1;
+    if (i >= 0) photoIdx = i;
+    if (galMode === "photo") showImage(photoIdx);
+    renderMaterial();
   }
 
   function openPart(no: string) {
     const p = byNo.get(no);
     if (!p) return;
     cur = p;
-    optNo = p.options?.some((o) => o.no === no) ? no : (p.options?.[0]?.no ?? p.no);
+    // 대표 사진의 재질을 기본으로 고른다
+    mat = p.materials ? (p.imageInfo?.[0]?.mat ?? p.materials[0].key) : "";
     qty = 1;
     $("[data-qty-val]", dlg)!.textContent = "1";
     $("[data-toast]", dlg)!.hidden = true;
     $("[data-dlg-crumb]", dlg)!.textContent = `${T.crumb} › ${p.lineName} › ${p.cat}`;
     $("[data-dlg-badge]", dlg)!.setAttribute("data-line", p.line);
+    $("[data-dlg-badge]", dlg)!.textContent = p.no;
+    $("[data-dlg-url]", dlg)!.textContent = `dyic.kr/p/${p.no}`;
     $("[data-dlg-line]", dlg)!.textContent = p.lineName;
     $("[data-dlg-name]", dlg)!.textContent = p.name;
     $("[data-dlg-en]", dlg)!.textContent = p.altName;
@@ -198,21 +202,19 @@ export function initRenewal() {
     $("[data-gal-tabs]", dlg)!.hidden = nd === 0;
     $("[data-dwg-count]", dlg)!.textContent = nd > 1 ? String(nd) : "";
     galMode = "photo"; photoIdx = 0; dwgIdx = 0;
-    syncGalleryToOption();
     renderThumbs();
     showImage(photoIdx);
 
     const optsWrap = $("[data-dlg-opts-wrap]", dlg)!;
     const opts = $("[data-dlg-opts]", dlg)!;
     opts.replaceChildren();
-    optsWrap.hidden = !p.options?.length;
-    for (const o of p.options || []) {
-      const b = el("button", { type: "button", "data-no": o.no });
-      b.append(el("span", { class: "mono", style: "font-weight:600" }, o.no), document.createTextNode(" " + o.label));
-      b.addEventListener("click", () => { optNo = o.no; renderOptionState(); syncGalleryToOption(); setUrl(optNo); });
+    optsWrap.hidden = !p.materials;
+    for (const m of p.materials || []) {
+      const b = el("button", { type: "button", "data-mat": m.key }, m.label);
+      b.addEventListener("click", () => pickMaterial(m.key));
       opts.append(b);
     }
-    renderOptionState();
+    renderMaterial();
 
     const chips = $("[data-dlg-chips]", dlg)!;
     chips.replaceChildren();
@@ -230,7 +232,7 @@ export function initRenewal() {
       rel.append(b);
     }
 
-    setUrl(optNo);
+    setUrl(p.no);
     if (!dlg.open) dlg.showModal();
     dlg.scrollTop = 0;
   }
@@ -241,14 +243,16 @@ export function initRenewal() {
   }));
   $("[data-add]", dlg)!.addEventListener("click", () => {
     if (!cur) return;
-    const opt = cur.options?.find((o) => o.no === optNo);
-    const name = opt ? `${cur.name} (${opt.label})` : cur.name;
-    const hit = basket.find((b) => b.no === optNo);
-    if (hit) hit.qty += qty; else basket.push({ no: optNo, name, qty });
+    const { no } = cur;
+    const m = matOf(mat);
+    const name = m ? `${cur.name} [${m.label}]` : cur.name;
+    // 같은 번호라도 재질이 다르면 따로 담는다
+    const hit = basket.find((b) => b.no === no && b.name === name);
+    if (hit) hit.qty += qty; else basket.push({ no, name, qty });
     saveBasket(basket);
     renderBasket();
     const t = $("[data-toast]", dlg)!;
-    t.textContent = fill(T.added, { no: optNo, name, qty });
+    t.textContent = fill(T.added, { no, name, qty });
     t.hidden = false;
   });
   $("[data-dlg-close]", dlg)!.addEventListener("click", () => dlg.close());

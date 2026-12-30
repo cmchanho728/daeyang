@@ -3,7 +3,7 @@
 // 한글 문구를 고치면 같은 키의 영어도 함께 고친다.
 import { site } from "../config/site";
 import { baseUrl as base } from "../utils/url";
-import type { Line, Part } from "../data/renewal/parts";
+import type { Line, Material, Part } from "../data/renewal/parts";
 import { descEn } from "../data/renewal/parts.en";
 
 export type Lang = "ko" | "en";
@@ -38,13 +38,16 @@ const catEn: Record<string, string> = {
   "맨홀 패킹": "Manhole gasket", 밸브시트: "Valve seat", "기타 패킹": "Other gasket",
 };
 const specKeyEn: Record<string, string> = {
-  부품번호: "Part No.", 옵션: "Option", 회전수: "Speed", "크기 (L×W×H)": "Size (L×W×H)", 무게: "Weight",
+  부품번호: "Part No.", 회전수: "Speed", "크기 (L×W×H)": "Size (L×W×H)", 무게: "Weight",
   규격: "Size", 재질: "Material", "설정 압력": "Set pressure", "외경 / 내경": "OD / ID",
   "볼트 구멍": "Bolt holes", "가로 × 세로": "W × H", 내경: "ID",
 };
-const optionEn: Record<string, string> = {
-  정회전: "Standard rotation", 역회전: "Reverse rotation", 장축: "Long shaft", 단축: "Short shaft",
-  "단축 역회전": "Short shaft, reverse", "바이패스 내장": "Built-in bypass", 일반: "Standard", "내부 구조": "Cutaway",
+const labelEn: Record<string, string> = { "내부 구조": "Cutaway" };
+
+/** 재질 이름: [버튼·목록용 짧은 이름, 사양표용 긴 이름] */
+const materialNames: Record<Lang, Record<Material, [string, string]>> = {
+  ko: { FC: ["주물", "주물 (FC)"], SUS: ["SUS", "스테인리스 (SUS)"], STEEL: ["스틸", "스틸 (STEEL)"] },
+  en: { FC: ["Cast iron", "Cast iron (FC)"], SUS: ["Stainless", "Stainless steel (SUS)"], STEEL: ["Steel", "Steel"] },
 };
 
 /** 사양 값 안의 한글 표기를 영어로 (예: 대 2½" 배관용 → L: 2½" pipe) */
@@ -57,9 +60,7 @@ function valueEn(v: string): string {
     .replace(/^대, 소$/, "L, S")
     .replace(/^중, 소$/, "M, S")
     .replace(/^대$/, "L")
-    .replace(/\(장축\)/g, " (long)")
-    .replace(/\(단축\)/g, " (short)")
-    .replace(/\(일반 ([^)]+)\)/g, "(standard: $1)")
+    .replace(/주물/g, "cast iron")
     .replace(/(\d+)홀/g, "$1 holes")
     .replace(/^(\d+)개$/, "$1")
     .replace("테프론(PTFE)", "PTFE")
@@ -68,16 +69,17 @@ function valueEn(v: string): string {
     .replace(/kgf\/㎠/g, "kgf/cm²");
 }
 
-export interface LocalPart extends Omit<Part, "options"> {
+export interface LocalPart extends Omit<Part, "materials"> {
   lineName: string;
   /** 보조 이름: 한글 화면은 영문명, 영어 화면은 한글명 */
   altName: string;
-  options?: { no: string; label: string }[];
+  materials?: { key: Material; label: string; full: string }[];
 }
 
 export function localizePart(p: Part, lang: Lang): LocalPart {
   const lineName = lineNames[lang][p.line];
-  if (lang === "ko") return { ...p, lineName, altName: p.en };
+  const materials = p.materials?.map((key) => ({ key, label: materialNames[lang][key][0], full: materialNames[lang][key][1] }));
+  if (lang === "ko") return { ...p, materials, lineName, altName: p.en };
   return {
     ...p,
     lineName,
@@ -86,8 +88,8 @@ export function localizePart(p: Part, lang: Lang): LocalPart {
     cat: catEn[p.cat] ?? p.cat,
     desc: descEn[p.no] ?? "",
     specs: p.specs.map(([k, v]) => [specKeyEn[k] ?? k, valueEn(v)] as [string, string]),
-    imageInfo: p.imageInfo?.map((d) => (d.label ? { ...d, label: optionEn[d.label] ?? d.label } : d)),
-    options: p.options?.map((o) => ({ no: o.no, label: optionEn[o.label] ?? o.label })),
+    imageInfo: p.imageInfo?.map((d) => (d.label ? { ...d, label: labelEn[d.label] ?? d.label } : d)),
+    materials,
   };
 }
 
@@ -108,7 +110,7 @@ export const ui = {
     titleSuffix: `${site.shortName}(구 ${site.formerName})`,
     foot: { phone: "전화", email: "이메일", call: "전화 걸기" },
     dlg: {
-      close: "닫기", options: "옵션 (부품번호)", qtyDown: "수량 줄이기", qtyUp: "수량 늘리기",
+      close: "닫기", options: "재질", qtyDown: "수량 줄이기", qtyUp: "수량 늘리기",
       add: "견적 바구니에 담기", ask: "카톡 문의", related: "함께 쓰는 부품·패킹",
       galLabel: "사진과 외관도", tabPhoto: "사진", tabDwg: "외관도", openFull: "크게 보기",
     },
@@ -134,7 +136,7 @@ export const ui = {
     titleSuffix: `${site.en.shortName} – Vacuum Truck & Fuel Tanker Parts`,
     foot: { phone: "Phone", email: "Email", call: "Call us" },
     dlg: {
-      close: "Close", options: "Options (part No.)", qtyDown: "Decrease quantity", qtyUp: "Increase quantity",
+      close: "Close", options: "Material", qtyDown: "Decrease quantity", qtyUp: "Increase quantity",
       add: "Add to quote list", ask: "Ask on KakaoTalk", related: "Used with",
       galLabel: "Photos and drawings", tabPhoto: "Photos", tabDwg: "Drawings", openFull: "Full size",
     },
@@ -152,14 +154,14 @@ export const clientText = {
     mailHeader: "[대양특장 견적 문의]", mailSubject: "[홈페이지] 견적 문의", mailTail: "회사명/연락처: ",
     unit: "개", remove: "빼기", copied: "목록을 복사했습니다. 카카오톡 상담창에 붙여넣기 해 주세요.",
     copyFail: "복사가 막혀 있어요. 아래 목록을 직접 적어 보내 주세요.",
-    partNo: "부품번호", option: "옵션", crumb: "제품", photo: "사진", drawing: "외관도",
+    partNo: "부품번호", material: "재질", photoOther: "사진은 {label} 제품입니다. {want} 사진은 준비 중입니다.", crumb: "제품", photo: "사진", drawing: "외관도",
     diagramLink: "{line} 배관도 {n}번 위치 보기", page: "카탈로그 p.{p}", added: "{no} {name} {qty}개를 견적 바구니에 담았습니다.",
   },
   en: {
     mailHeader: "[DAEYANG quote request]", mailSubject: "[Website] Quote request", mailTail: "Company / contact: ",
     unit: " pcs", remove: "Remove", copied: "List copied. Paste it into the KakaoTalk chat.",
     copyFail: "Copy was blocked. Please type the list below into your message.",
-    partNo: "Part No.", option: "Option", crumb: "Products", photo: "Photo", drawing: "Drawing",
+    partNo: "Part No.", material: "Material", photoOther: "Photo shows the {label} version. A {want} photo is coming soon.", crumb: "Products", photo: "Photo", drawing: "Drawing",
     diagramLink: "See position {n} on the {line} diagram", page: "Catalog p.{p}", added: "Added {qty} × {no} {name} to your quote list.",
   },
 };
